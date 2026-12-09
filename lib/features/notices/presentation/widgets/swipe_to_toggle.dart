@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
-/// Swipe either way to mark read / unread (bonus). The card never leaves the
-/// list: [onToggle] runs and the dismiss is always cancelled.
 class SwipeToToggle extends StatelessWidget {
   const SwipeToToggle({
     required this.id,

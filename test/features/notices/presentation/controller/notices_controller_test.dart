@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice/core/di/app_providers.dart';
 import 'package:notice/features/notices/domain/failures.dart';
 import 'package:notice/features/notices/domain/notice_filter.dart';
-import 'package:notice/features/notices/presentation/notice_event.dart';
-import 'package:notice/features/notices/presentation/notices_controller.dart';
-import 'package:notice/features/notices/presentation/notices_state.dart';
+import 'package:notice/features/notices/presentation/controller/notice_event.dart';
+import 'package:notice/features/notices/presentation/controller/notices_controller.dart';
+import 'package:notice/features/notices/presentation/controller/notices_state.dart';
 
-import '../../../support/fakes.dart';
+import '../../../../support/fakes.dart';
 
 void main() {
   late FakeNoticesRepository repo;

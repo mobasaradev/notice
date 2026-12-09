@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../core/di/app_providers.dart';
-import '../domain/failures.dart';
-import '../domain/notice.dart';
-import '../domain/notice_filter.dart';
-import '../domain/notices_repository.dart';
+import '../../../../core/di/app_providers.dart';
+import '../../domain/failures.dart';
+import '../../domain/notice.dart';
+import '../../domain/notice_filter.dart';
+import '../../domain/notices_repository.dart';
 import 'notice_event.dart';
 import 'notices_state.dart';
 

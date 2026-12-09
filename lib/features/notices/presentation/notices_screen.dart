@@ -6,10 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../domain/notice.dart';
 import '../domain/notice_filter.dart';
-import 'notice_event.dart';
-import 'notice_time_formatter.dart';
-import 'notices_controller.dart';
-import 'notices_state.dart';
+import 'controller/notice_event.dart';
+import '../../../core/helper/notice_time_formatter.dart';
+import 'controller/notices_controller.dart';
+import 'controller/notices_state.dart';
 import 'widgets/debug_sheet.dart';
 import 'widgets/filter_chips.dart';
 import 'widgets/notice_card.dart';
@@ -25,11 +25,7 @@ class NoticesScreen extends ConsumerWidget {
     final async = ref.watch(noticesControllerProvider);
     final controller = ref.read(noticesControllerProvider.notifier);
 
-    // Snackbars are one-shot events from the controller.
-    ref.listen(noticesControllerProvider.select((a) => a.value?.event), (
-      _,
-      event,
-    ) {
+    ref.listen(noticesControllerProvider.select((a) => a.value?.event), (_, event) {
       if (event == null) return;
       controller.consumeEvent();
       _showEventSnackBar(context, controller, event);

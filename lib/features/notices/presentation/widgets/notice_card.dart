@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/notice.dart';
-import '../notice_time_formatter.dart';
+import '../../../../core/helper/notice_time_formatter.dart';
 
 IconData categoryIcon(NoticeCategory category) => switch (category) {
   NoticeCategory.exams => Icons.assignment_outlined,

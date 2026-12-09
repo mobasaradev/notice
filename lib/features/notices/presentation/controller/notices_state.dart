@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../domain/notice.dart';
-import '../domain/notice_filter.dart';
+import '../../domain/notice.dart';
+import '../../domain/notice_filter.dart';
 import 'notice_event.dart';
 
 part 'notices_state.freezed.dart';

@@ -139,7 +139,7 @@ final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$dioHash() => r'f49afd6dfe3d99e410e9c86d6afc2ac17da3b7ee';
+String _$dioHash() => r'052027cbed085ebce726402b26263358d0afde09';
 
 @ProviderFor(noticesRepository)
 final noticesRepositoryProvider = NoticesRepositoryProvider._();
