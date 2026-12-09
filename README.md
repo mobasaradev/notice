@@ -1,17 +1,141 @@
-# notice
+# Notice 101
 
-A new Flutter project.
+A small, bilingual (English / বাংলা) notice board for students, built with Flutter.
+Unread notices stand out, tapping a notice opens it in place and marks it read straight
+away, and a failed save rolls back kindly.
 
-## Getting Started
+> All data is fictional and comes from a local mock API. No real keys, no real server.
 
-This project is a starting point for a Flutter application.
+## How to run
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+dart run build_runner build      # generates freezed / riverpod code
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Checks:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter analyze        # clean
+dart format .          # formatted
+flutter test           # 26 tests
+```
+
+Needs Flutter 3.41 / Dart 3.11 (the version this was built with).
+
+### Seeing every state (the brief's checklist)
+
+Open the **⋮ menu → Debug options**. These are the "small debug switch" from the brief.
+There are no random errors.
+
+| To see | Do this |
+|---|---|
+| **Loading** | Just start the app or tap Retry. The mock API answers after **5 seconds**, so the skeleton stays visible for the full 5 s. |
+| **Empty** | Turn on **Return an empty list**, then pull to refresh (or restart). To do it in code, return `const []` where `// To test the empty state by hand` is written in `mock_notices_adapter.dart`. |
+| **Error + Retry** | Turn on **Fail the next load** (you can flip it while the skeleton is showing). The error view appears; tap **Retry** and it loads. The switch turns itself off after one failure. |
+| **Save failed (rollback)** | Turn on **Fail the next save**, then open an unread notice. It goes unread again and a snackbar offers **RETRY**. |
+| **All caught up** | Filter **Unread**, then **Mark all read** (or read them all). |
+
+Read state survives a restart: read a few notices, kill the app, reopen it.
+To reset, clear the app's data.
+
+## What it does
+
+- Notices list with **All / Unread** chips, plus **Exams / Classes / General** chips (bonus).
+- Unread count badge next to the title; it counts down the moment you tap.
+- **Open in place**: the card expands to show the full text. No detail screen.
+- **Optimistic mark-as-read** and **Mark all read**, both rolled back if the save fails.
+  Double taps are ignored while a save is in flight.
+- **Swipe** a card either way to mark read/unread, with **Undo** (bonus).
+- **Attachment chip** when a notice has a link (bonus).
+- Pull to refresh; skeleton, empty, error and "You're all caught up" views.
+- English and Bangla (switch in the ⋮ menu), light and dark mode (follows the system).
+
+## Architecture
+
+```
+lib/
+  core/            theme (palette, spacing tokens), router, debug flags, DI (composition root)
+  features/notices/
+    domain/        Notice (freezed), NoticeFilter, Failure (sealed), NoticesRepository (interface)
+    data/          Dio mock adapter, API, DTOs, local storage, repository implementation
+    presentation/  NoticesController (Riverpod), NoticesScreen, widgets
+assets/mock/       notices.json (12 notices)      assets/translations/  en.json, bn.json
+```
+
+- **Layers:** `domain` has no Flutter or Dio. `presentation` never imports `data`.
+  Only `core/di/app_providers.dart` (the composition root) wires the repository
+  implementation to the `NoticesRepository` interface.
+- **State:** `flutter_riverpod` + `riverpod_annotation`. One `AsyncNotifier`
+  (`NoticesController`) owns the list, filter, open card, in-flight saves and one-shot
+  events (snackbars). `freezed` for immutable state and the entity.
+- **Errors:** the repository turns every `DioException` into a sealed `Failure`. The UI
+  only ever sees a `Failure`, so no raw error text can reach the screen.
+- **Mock API:** a custom Dio `HttpClientAdapter` that serves the four endpoints from the
+  brief (plus `POST /notices/{id}/unread` for swipe-undo). Read flags are kept in memory
+  in the adapter, and the repository also saves them in `shared_preferences`.
+
+## Key decisions
+
+1. **5 second load delay.** The brief says 5 s in the "States" and "Must have" sections,
+   but "about half a second" in the generic Mock API paragraph. The checklist explicitly
+   asks to verify the skeleton for 5 s, so loads take 5 s. **Saves take 600 ms**, so the
+   optimistic update and the rollback are visible without a 5 s wait. Both are in
+   `MockApiConfig`.
+2. **Optimistic update, then rollback.** The notice flips immediately; if the save fails
+   it flips back, the card collapses (like the wireframe) and a snackbar offers Retry.
+3. **A refresh never undoes a pending tap.** Notices with a save in flight keep their
+   local state when a refresh response arrives.
+4. **Unread is not colour alone.** Unread cards have a "New" label with a dot, a bold
+   title and a stronger border. Read cards fade. Cards also have screen-reader labels.
+5. **Read cards stay visible in the Unread filter** until you change filter or refresh,
+   so a card does not vanish under your finger when you open it.
+6. **Darker teal for text.** White on `#0891B2` is 3.7:1, below WCAG AA for small text.
+   Text and filled chips use `#0E7490` (5.4:1); `#0891B2` stays for the brand accent.
+7. **Local filtering.** Filters run on the loaded list for instant response. The mock still
+   supports `GET /notices?filter=unread` and it is tested.
+8. **`published_at` is only a time of day in the brief**, but the UI shows "2 h ago" and
+   "Yesterday". I added a `days_ago` field to the mock JSON and combine it with the server
+   time (never in the future).
+9. **No `json_serializable`.** Its newest versions need a newer Dart than this project
+   (3.11), and the DTOs are tiny, so `fromJson` is hand-written. `freezed` and Riverpod
+   codegen are used as asked.
+10. **Riverpod auto-retry is turned off** (`ProviderScope(retry: ...)`), otherwise the
+    error state would never appear and Retry would not be the user's choice.
+
+## What I cut / limits
+
+- **"Turn off the internet" does not trigger the error state.** The mock adapter never
+  touches the network, so airplane mode changes nothing. The **Fail the next load** switch
+  covers the same path (the error view and Retry). With a real server, Dio's connection
+  errors map to `NetworkFailure` and show the same view.
+- No reset button for read state (clear app data instead).
+- No pagination, search or push notifications.
+- Not yet run on a physical device or emulator in this environment: it is covered by
+  unit and widget tests, `flutter analyze` and `dart format`. Screenshots and the screen
+  recording still need to be captured on a phone.
+
+## What I would do with more time
+
+- Integration test that drives the real app through all five states.
+- Golden tests for light/dark and Bangla.
+- Real connectivity detection and an offline cache of the last list.
+- Undo for "Mark all read".
+- Analytics hooks, and release setup (app icon, splash, signing, flavors).
+- Questions I would ask the team: should the Unread filter hide a notice the moment it is
+  read? Is `published_at` a full timestamp on the real API? Should failed saves retry in
+  the background?
+
+## AI usage
+
+I used Claude Code (Claude Sonnet) to read the brief, plan, scaffold and write the code and
+tests. I reviewed every file and I can explain it. Examples of what I checked or changed:
+
+- Chose to drop `json_serializable` after a dependency conflict with the Dart SDK.
+- Found that Riverpod 3 retries failed providers automatically and turned it off, since it
+  would hide the error state.
+- Raised the text contrast of the teal after checking WCAG ratios.
+- Added the guard so a pull-to-refresh cannot undo a tap that is still saving, with a test.
+
+The prompts are logged one by one in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).

@@ -1,0 +1,64 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/di/app_providers.dart';
+import '../../../../core/theme/app_theme.dart';
+
+/// The small debug switch from the brief, in a bottom sheet.
+Future<void> showDebugSheet(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (_) => const _DebugSheet(),
+);
+
+class _DebugSheet extends ConsumerWidget {
+  const _DebugSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final flags = ref.watch(debugFlagsProvider);
+    final spacing = context.spacing;
+    return SafeArea(
+      child: ListenableBuilder(
+        listenable: flags,
+        builder: (context, _) => Padding(
+          padding: EdgeInsets.fromLTRB(spacing.lg, 0, spacing.lg, spacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr('debug.title'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              SizedBox(height: spacing.xs),
+              Text(
+                context.tr('debug.hint'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.tr('debug.failNextLoad')),
+                value: flags.failNextLoad,
+                onChanged: (v) => flags.failNextLoad = v,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.tr('debug.failNextSave')),
+                value: flags.failNextSave,
+                onChanged: (v) => flags.failNextSave = v,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.tr('debug.emptyResponse')),
+                value: flags.emptyResponse,
+                onChanged: (v) => flags.emptyResponse = v,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
