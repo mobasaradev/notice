@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Project docs (assessment brief, plan)
+docs/
+AI_USAGE_LOG.md

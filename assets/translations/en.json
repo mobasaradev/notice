@@ -1,0 +1,79 @@
+{
+  "app": { "title": "Notices" },
+  "notices": {
+    "title": "Notices",
+    "markAllRead": "Mark all read",
+    "unreadCount": "{} unread"
+  },
+  "filter": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "category": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "badge": { "new": "New" },
+  "a11y": {
+    "unread": "Unread",
+    "read": "Read",
+    "filters": "Filter notices",
+    "loading": "Loading notices",
+    "close": "Close"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{} min ago",
+    "hoursAgo": "{} h ago",
+    "yesterday": "Yesterday"
+  },
+  "state": {
+    "empty": {
+      "title": "No notices yet",
+      "body": "New notices from your school show up here"
+    },
+    "error": {
+      "title": "Couldn't load notices",
+      "body": "Check your connection and try again."
+    },
+    "caughtUp": {
+      "title": "You're all caught up",
+      "body": "There are no unread notices right now."
+    },
+    "noCategory": {
+      "title": "Nothing here yet",
+      "body": "There are no notices in this category."
+    },
+    "retry": "Retry"
+  },
+  "snack": {
+    "markReadFailed": "Couldn't mark as read",
+    "markUnreadFailed": "Couldn't mark as unread",
+    "markAllFailed": "Couldn't mark all as read",
+    "refreshFailed": "Couldn't refresh. Showing your saved notices.",
+    "markedRead": "Marked as read",
+    "markedUnread": "Marked as unread",
+    "retry": "Retry",
+    "undo": "Undo"
+  },
+  "swipe": {
+    "markRead": "Mark read",
+    "markUnread": "Mark unread"
+  },
+  "attachment": {
+    "label": "Attachment",
+    "openFailed": "Couldn't open the link"
+  },
+  "menu": {
+    "languageName": "বাংলা",
+    "debug": "Debug options"
+  },
+  "debug": {
+    "title": "Debug options",
+    "hint": "Use these to demo the error state and the rollback. Each \"fail next\" switch turns itself off after one failure.",
+    "failNextLoad": "Fail the next load",
+    "failNextSave": "Fail the next save",
+    "emptyResponse": "Return an empty list"
+  }
+}
