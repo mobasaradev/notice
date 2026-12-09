@@ -19,7 +19,8 @@
     "unread": "Unread",
     "read": "Read",
     "filters": "Filter notices",
-    "loading": "Loading notices"
+    "loading": "Loading notices",
+    "close": "Close"
   },
   "time": {
     "justNow": "Just now",

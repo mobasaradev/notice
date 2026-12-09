@@ -33,9 +33,7 @@ class NoticesController extends _$NoticesController {
     try {
       final fresh = await _repository.fetchNotices();
       if (ref.mounted) {
-        _update(
-          (s) => s.copyWith(items: _keepPending(s, fresh), expandedId: null),
-        );
+        _update((s) => s.copyWith(items: _keepPending(s, fresh)));
       }
       return true;
     } on Failure {
@@ -46,13 +44,7 @@ class NoticesController extends _$NoticesController {
   }
 
   void setFilter(NoticeFilter filter) {
-    _update((s) => s.copyWith(filter: filter, expandedId: null));
-  }
-
-  Future<bool> toggleExpand(String id) async {
-    final isOpen = state.value?.expandedId == id;
-    _update((s) => s.copyWith(expandedId: isOpen ? null : id));
-    return isOpen || await setRead(id, isRead: true);
+    _update((s) => s.copyWith(filter: filter));
   }
 
   Future<bool> setRead(String id, {required bool isRead}) {
@@ -109,9 +101,6 @@ class NoticesController extends _$NoticesController {
             ? s.items
             : _withReadState(s.items, ids, rollbackTo),
         pendingIds: s.pendingIds.difference(ids),
-        expandedId: rollbackTo != null && ids.contains(s.expandedId)
-            ? null
-            : s.expandedId,
       ),
     );
   }

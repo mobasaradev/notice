@@ -10,7 +10,6 @@ abstract class NoticesState with _$NoticesState {
   const factory NoticesState({
     required List<Notice> items,
     @Default(NoticeFilter.all) NoticeFilter filter,
-    String? expandedId,
     @Default(<String>{}) Set<String> pendingIds,
   }) = _NoticesState;
 

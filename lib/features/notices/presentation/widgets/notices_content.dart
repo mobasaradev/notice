@@ -9,6 +9,7 @@ import '../controller/notices_state.dart';
 import '../helper/notice_actions.dart';
 import 'filter_chips.dart';
 import 'notice_card.dart';
+import 'notice_sheet.dart';
 import 'state_message_view.dart';
 import 'swipe_to_toggle.dart';
 
@@ -82,13 +83,7 @@ class NoticesContent extends ConsumerWidget {
             onToggle: () => toggleNoticeWithUndo(context, controller, notice),
             child: NoticeCard(
               notice: notice,
-              expanded: state.expandedId == notice.id,
-              onTap: () => runWithRetry(
-                context,
-                () => controller.toggleExpand(notice.id),
-                'snack.markReadFailed',
-              ),
-              onOpenLink: () => openNoticeLink(context, notice),
+              onTap: () => openNotice(context, controller, notice),
             ),
           );
         },

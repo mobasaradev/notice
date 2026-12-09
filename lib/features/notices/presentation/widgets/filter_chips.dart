@@ -32,9 +32,11 @@ class FilterChips extends StatelessWidget {
               label: Text(filter.label(context)),
               labelStyle: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: filter == selected ? scheme.onPrimary : scheme.primary,
+                color: filter == selected
+                    ? scheme.onPrimary
+                    : scheme.onSurfaceVariant,
               ),
-              side: BorderSide(color: scheme.primary),
+              side: filter == selected ? BorderSide.none : null,
               materialTapTargetSize: MaterialTapTargetSize.padded,
             ),
         ],

@@ -39,26 +39,22 @@ void main() {
     ]);
   });
 
-  test(
-    'opening an unread notice marks it read at once, before the save',
-    () async {
-      final controller = await start();
-      repo.gate = Completer<void>();
+  test('marking a notice read updates it at once, before the save', () async {
+    final controller = await start();
+    repo.gate = Completer<void>();
 
-      controller.toggleExpand('a');
-      await Future<void>.delayed(Duration.zero);
+    controller.setRead('a', isRead: true);
+    await Future<void>.delayed(Duration.zero);
 
-      expect(current().expandedId, 'a');
-      expect(isRead('a'), isTrue, reason: 'optimistic');
-      expect(current().unreadCount, 1, reason: 'badge counts down at once');
-      expect(current().pendingIds, {'a'});
+    expect(isRead('a'), isTrue, reason: 'optimistic');
+    expect(current().unreadCount, 1, reason: 'badge counts down at once');
+    expect(current().pendingIds, {'a'});
 
-      repo.gate!.complete();
-      await Future<void>.delayed(Duration.zero);
-      expect(current().pendingIds, isEmpty);
-      expect(isRead('a'), isTrue);
-    },
-  );
+    repo.gate!.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(current().pendingIds, isEmpty);
+    expect(isRead('a'), isTrue);
+  });
 
   test('a failed save rolls the notice back to unread', () async {
     final controller = await start();

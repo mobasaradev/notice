@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice/app.dart';
 import 'package:notice/core/di/app_providers.dart';
 import 'package:notice/features/notices/domain/failures.dart';
+import 'package:notice/features/notices/presentation/widgets/notice_sheet.dart';
 import 'package:notice/features/notices/presentation/widgets/notices_skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -98,7 +99,7 @@ void main() {
     expect(find.text('Title a'), findsOneWidget);
   });
 
-  testWidgets('tapping a notice opens it in place and marks it read', (
+  testWidgets('tapping a notice opens a bottom sheet and marks it read', (
     tester,
   ) async {
     await pumpApp(tester, sample());
@@ -106,9 +107,9 @@ void main() {
     expect(find.text('New'), findsNWidgets(2));
 
     await tester.tap(find.text('Title a'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
 
+    expect(find.byType(NoticeSheet), findsOneWidget);
     expect(find.text('Body a'), findsOneWidget);
     expect(find.text('New'), findsOneWidget, reason: 'badge counted down');
   });
@@ -126,6 +127,8 @@ void main() {
     expect(find.text('RETRY'), findsOneWidget);
     expect(find.textContaining('Failure'), findsNothing);
 
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('RETRY'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

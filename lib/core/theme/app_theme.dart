@@ -44,7 +44,7 @@ abstract final class AppTheme {
       inverseSurface: AppPalette.ink,
       onInverseSurface: Colors.white,
       surfaceContainerLow: Colors.white,
-      surfaceContainerHighest: Color(0xFFEEF3F5),
+      surfaceContainerHighest: Color(0xFFE3E6EA),
     ),
     AppPalette.amber,
   );
@@ -70,7 +70,7 @@ abstract final class AppTheme {
       inverseSurface: AppPalette.tint,
       onInverseSurface: AppPalette.ink,
       surfaceContainerLow: AppPalette.ink,
-      surfaceContainerHighest: Color(0xFF1B3947),
+      surfaceContainerHighest: Color(0xFF2C3A42),
     ),
     Color(0xFF8A5A00),
   );
@@ -104,7 +104,7 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        side: BorderSide(color: scheme.outline),
+        side: BorderSide(color: scheme.onSurfaceVariant.withValues(alpha: 0.6)),
         showCheckmark: false,
         selectedColor: scheme.primary,
         backgroundColor: scheme.surface,

@@ -7,18 +7,10 @@ import '../../domain/notice.dart';
 import '../helper/notice_extensions.dart';
 
 class NoticeCard extends StatelessWidget {
-  const NoticeCard({
-    required this.notice,
-    required this.expanded,
-    required this.onTap,
-    required this.onOpenLink,
-    super.key,
-  });
+  const NoticeCard({required this.notice, required this.onTap, super.key});
 
   final Notice notice;
-  final bool expanded;
   final VoidCallback onTap;
-  final VoidCallback onOpenLink;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +31,7 @@ class NoticeCard extends StatelessWidget {
         color: scheme.primaryContainer,
         borderRadius: BorderRadius.circular(AppSpacing.md),
       ),
-      child: Icon(notice.category.icon, color: scheme.primary),
+      child: Icon(notice.category.icon, color: scheme.onSurfaceVariant),
     );
 
     final titleAndSubtitle = Column(
@@ -47,8 +39,8 @@ class NoticeCard extends StatelessWidget {
       children: [
         Text(
           title,
-          maxLines: expanded ? null : 2,
-          overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: isUnread ? FontWeight.w800 : FontWeight.w500,
           ),
@@ -63,67 +55,18 @@ class NoticeCard extends StatelessWidget {
       ],
     );
 
-    final newBadge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: scheme.primary),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.circle, size: 8, color: scheme.primary),
-          const SizedBox(width: 6),
-          Text(
-            context.tr('badge.new'),
-            style: TextStyle(
-              color: scheme.onPrimaryContainer,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    final header = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        categoryTile,
-        SizedBox(width: AppSpacing.md),
-        Expanded(child: titleAndSubtitle),
-        if (isUnread) ...[SizedBox(width: AppSpacing.sm), newBadge],
-      ],
-    );
-
-    final attachmentChip = ActionChip(
-      avatar: const Icon(Icons.attach_file, size: 18),
-      label: Text(context.tr('attachment.label')),
-      onPressed: onOpenLink,
-    );
-
-    final fullText = Padding(
-      padding: EdgeInsets.only(top: AppSpacing.md),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(notice.body(language), style: theme.textTheme.bodyLarge),
-            if (notice.link != null) ...[
-              SizedBox(height: AppSpacing.md),
-              attachmentChip,
-            ],
-          ],
-        ),
+    final newBadge = Text(
+      context.tr('badge.new'),
+      style: TextStyle(
+        color: scheme.primary,
+        fontWeight: FontWeight.w800,
+        fontSize: 16,
       ),
     );
 
     return Semantics(
       container: true,
       button: true,
-      expanded: expanded,
       label:
           '${context.tr(isUnread ? 'a11y.unread' : 'a11y.read')}. $title. $subtitle',
       onTap: onTap,
@@ -133,27 +76,18 @@ class NoticeCard extends StatelessWidget {
         child: Card(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radius),
-            side: BorderSide(
-              color: isUnread ? scheme.primary : scheme.outlineVariant,
-              width: isUnread ? 1.5 : 1,
-            ),
+            side: BorderSide(color: scheme.outlineVariant),
           ),
           child: InkWell(
             onTap: onTap,
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  header,
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment.topCenter,
-                    child: expanded
-                        ? fullText
-                        : const SizedBox(width: double.infinity),
-                  ),
+                  categoryTile,
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(child: titleAndSubtitle),
+                  if (isUnread) ...[SizedBox(width: AppSpacing.sm), newBadge],
                 ],
               ),
             ),

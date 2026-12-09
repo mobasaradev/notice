@@ -1,7 +1,7 @@
 # Notice 101
 
 A small, bilingual (English / বাংলা) notice board for students, built with Flutter.
-Unread notices stand out, tapping a notice opens it in place and marks it read straight
+Unread notices stand out, tapping a notice opens it in a bottom sheet and marks it read straight
 away, and a failed save rolls back kindly.
 
 > All data is fictional and comes from a local mock API. No real keys, no real server.
@@ -44,7 +44,7 @@ To reset, clear the app's data.
 
 - Notices list with **All / Unread** chips, plus **Exams / Classes / General** chips (bonus).
 - Unread count badge next to the title; it counts down the moment you tap.
-- **Open in place**: the card expands to show the full text. No detail screen.
+- **Bottom sheet**: tapping a card opens the full text (and the attachment) in a sheet, and marks it read. No separate detail screen.
 - **Optimistic mark-as-read** and **Mark all read**, both rolled back if the save fails.
   Double taps are ignored while a save is in flight.
 - **Swipe** a card either way to mark read/unread, with **Undo** (bonus).
@@ -68,7 +68,7 @@ lib/
     presentation/
       controller/  NoticesController, NoticesState
       helper/      snackbars with retry/undo, link opening, enum extensions
-      widgets/     notice card, content, chips, skeleton, swipe, debug sheet
+      widgets/     notice card, notice sheet, content, chips, skeleton, swipe, debug sheet
       notices_screen.dart
 assets/mock/       notices.json (12 notices)      assets/translations/  en.json, bn.json
 test/              data, controller and widget tests, plus guards/ (source rules)
@@ -78,7 +78,7 @@ test/              data, controller and widget tests, plus guards/ (source rules
   Only `core/di/app_providers.dart` (the composition root) wires the repository
   implementation to the `NoticesRepository` interface.
 - **State:** `flutter_riverpod` + `riverpod_annotation`. One `AsyncNotifier`
-  (`NoticesController`) owns the list, filter, open card and in-flight saves. Its save
+  (`NoticesController`) owns the list, filter and in-flight saves. Its save
   methods return `true`/`false`, and the screen shows the snackbar (with Retry or Undo)
   when a save fails. `freezed` for immutable state and the entity.
 - **Source guards:** `test/guards` fails the build if `lib/` gets comments, a method that
@@ -100,7 +100,7 @@ test/              data, controller and widget tests, plus guards/ (source rules
    optimistic update and the rollback are visible without a 5 s wait. Both are in
    the `MockNoticesAdapter` constructor.
 2. **Optimistic update, then rollback.** The notice flips immediately; if the save fails
-   it flips back, the card collapses (like the wireframe) and a snackbar offers Retry.
+   it flips back and a snackbar offers Retry.
 3. **A refresh never undoes a pending tap.** Notices with a save in flight keep their
    local state when a refresh response arrives.
 4. **Unread is not colour alone.** Unread cards have a "New" label with a dot, a bold
