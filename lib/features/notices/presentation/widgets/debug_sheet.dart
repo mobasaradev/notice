@@ -4,20 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/app_providers.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../controller/notices_controller.dart';
 
 Future<void> showDebugSheet(BuildContext context) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
-  builder: (_) => const _DebugSheet(),
+  builder: (_) => const DebugSheet(),
 );
 
-class _DebugSheet extends ConsumerWidget {
-  const _DebugSheet();
+/// The small debug switch from the brief.
+///
+/// Switches that change what a *load* returns reload the list straight away,
+/// so the screen behind reacts in real time without a manual refresh.
+class DebugSheet extends ConsumerWidget {
+  const DebugSheet({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final flags = ref.watch(debugFlagsProvider);
+    final controller = ref.read(noticesControllerProvider.notifier);
     final spacing = context.spacing;
+
     return SafeArea(
       child: ListenableBuilder(
         listenable: flags,
@@ -40,19 +47,25 @@ class _DebugSheet extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(context.tr('debug.failNextLoad')),
                 value: flags.failNextLoad,
-                onChanged: (v) => flags.failNextLoad = v,
+                onChanged: (on) {
+                  flags.failNextLoad = on;
+                  if (on) controller.reload();
+                },
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(context.tr('debug.failNextSave')),
                 value: flags.failNextSave,
-                onChanged: (v) => flags.failNextSave = v,
+                onChanged: (on) => flags.failNextSave = on,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(context.tr('debug.emptyResponse')),
                 value: flags.emptyResponse,
-                onChanged: (v) => flags.emptyResponse = v,
+                onChanged: (on) {
+                  flags.emptyResponse = on;
+                  controller.reload();
+                },
               ),
             ],
           ),

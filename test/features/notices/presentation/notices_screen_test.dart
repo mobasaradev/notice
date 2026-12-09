@@ -155,4 +155,25 @@ void main() {
 
     expect(find.text('New'), findsNothing);
   });
+
+  testWidgets('debug switches reload the list in real time', (tester) async {
+    final repo = sample();
+    await pumpApp(tester, repo);
+    expect(repo.calls.where((c) => c == 'fetch'), hasLength(1));
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Debug options'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Return an empty list'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      repo.calls.where((c) => c == 'fetch'),
+      hasLength(2),
+      reason: 'the list reloads without a manual refresh',
+    );
+  });
 }

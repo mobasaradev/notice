@@ -1,16 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/helper/notice_time_formatter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/notice.dart';
-import '../../../../core/helper/notice_time_formatter.dart';
+import 'category_tile.dart';
+import 'new_badge.dart';
+import 'notice_body.dart';
 
-IconData categoryIcon(NoticeCategory category) => switch (category) {
-  NoticeCategory.exams => Icons.assignment_outlined,
-  NoticeCategory.classes => Icons.videocam_outlined,
-  NoticeCategory.general => Icons.campaign_outlined,
-};
-
+/// One notice. Opens in place: tapping shows the full text under the title.
+///
+/// Unread is shown with more than colour: a "New" label, a bold title and a
+/// stronger border. Read cards fade back.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     required this.notice,
@@ -30,7 +31,6 @@ class NoticeCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final spacing = context.spacing;
-    final colors = context.appColors;
     final lang = context.locale.languageCode;
     final unread = !notice.isRead;
 
@@ -67,18 +67,7 @@ class NoticeCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: colors.tile,
-                          borderRadius: BorderRadius.circular(spacing.md),
-                        ),
-                        child: Icon(
-                          categoryIcon(notice.category),
-                          color: colors.onTile,
-                        ),
-                      ),
+                      CategoryTile(category: notice.category),
                       SizedBox(width: spacing.md),
                       Expanded(
                         child: Column(
@@ -108,7 +97,7 @@ class NoticeCard extends StatelessWidget {
                       ),
                       if (unread) ...[
                         SizedBox(width: spacing.sm),
-                        _NewBadge(label: context.tr('badge.new')),
+                        NewBadge(label: context.tr('badge.new')),
                       ],
                     ],
                   ),
@@ -117,7 +106,7 @@ class NoticeCard extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                     alignment: Alignment.topCenter,
                     child: expanded
-                        ? _Body(
+                        ? NoticeBody(
                             text: notice.body(lang),
                             hasLink: notice.link != null,
                             onOpenLink: onOpenLink,
@@ -128,77 +117,6 @@ class NoticeCard extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NewBadge extends StatelessWidget {
-  const _NewBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: scheme.primary),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.circle, size: 8, color: scheme.primary),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: scheme.onPrimaryContainer,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.text,
-    required this.hasLink,
-    required this.onOpenLink,
-  });
-
-  final String text;
-  final bool hasLink;
-  final VoidCallback onOpenLink;
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.spacing;
-    return Padding(
-      padding: EdgeInsets.only(top: spacing.md),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(text, style: Theme.of(context).textTheme.bodyLarge),
-            if (hasLink) ...[
-              SizedBox(height: spacing.md),
-              ActionChip(
-                avatar: const Icon(Icons.attach_file, size: 18),
-                label: Text(context.tr('attachment.label')),
-                onPressed: onOpenLink,
-              ),
-            ],
-          ],
         ),
       ),
     );

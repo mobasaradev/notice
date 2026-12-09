@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/notice_filter.dart';
+import '../helper/notice_filter_label.dart';
 
+/// All / Unread plus a chip per category (bonus), wrapping onto a second row
+/// like the wireframe.
 class FilterChips extends StatelessWidget {
   const FilterChips({
     required this.selected,
@@ -13,12 +16,6 @@ class FilterChips extends StatelessWidget {
 
   final NoticeFilter selected;
   final ValueChanged<NoticeFilter> onSelected;
-
-  String _label(BuildContext context, NoticeFilter filter) => switch (filter) {
-    NoticeFilter.all => context.tr('filter.all'),
-    NoticeFilter.unread => context.tr('filter.unread'),
-    _ => context.tr('category.${filter.name}'),
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +32,12 @@ class FilterChips extends StatelessWidget {
             ChoiceChip(
               selected: filter == selected,
               onSelected: (_) => onSelected(filter),
-              label: Text(_label(context, filter)),
+              label: Text(filter.label(context)),
               labelStyle: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: filter == selected ? scheme.onPrimary : scheme.primary,
               ),
               side: BorderSide(color: scheme.primary),
-              visualDensity: VisualDensity.standard,
               materialTapTargetSize: MaterialTapTargetSize.padded,
             ),
         ],
