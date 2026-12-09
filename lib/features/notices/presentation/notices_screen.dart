@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/helper/notice_time_formatter.dart';
@@ -66,6 +66,7 @@ class NoticesScreen extends ConsumerWidget {
     ];
     final moreMenu = PopupMenuButton<String>(
       icon: const Icon(Icons.more_vert),
+      position: PopupMenuPosition.under,
       onSelected: (value) => value == 'language'
           ? context.setLocale(Locale(isBangla ? 'en' : 'bn'))
           : showDebugSheet(context),

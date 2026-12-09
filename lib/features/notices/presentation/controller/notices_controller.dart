@@ -43,6 +43,8 @@ class NoticesController extends _$NoticesController {
     }
   }
 
+  bool isSaving(String id) => state.value?.pendingIds.contains(id) ?? false;
+
   void setFilter(NoticeFilter filter) {
     _update((s) => s.copyWith(filter: filter));
   }

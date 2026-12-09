@@ -3,12 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notice/app.dart';
 import 'package:notice/core/di/app_providers.dart';
 import 'package:notice/features/notices/domain/failures.dart';
+import 'package:notice/features/notices/presentation/widgets/debug_sheet.dart';
 import 'package:notice/features/notices/presentation/widgets/notice_sheet.dart';
 import 'package:notice/features/notices/presentation/widgets/notices_skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,12 +36,16 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
 
-  Future<void> pumpApp(WidgetTester tester, FakeNoticesRepository repo) async {
+  Future<void> pumpApp(
+    WidgetTester tester,
+    FakeNoticesRepository repo, {
+    Locale locale = const Locale('en'),
+  }) async {
     await tester.pumpWidget(
       EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('bn')],
         fallbackLocale: const Locale('en'),
-        startLocale: const Locale('en'),
+        startLocale: locale,
         path: 'assets/translations',
         assetLoader: const _FileAssetLoader(),
         child: ProviderScope(
@@ -74,6 +79,17 @@ void main() {
     expect(find.byType(NoticesSkeleton), findsNothing);
     expect(find.text('Title a'), findsOneWidget);
     expect(find.text('New'), findsNWidgets(2));
+  });
+
+  testWidgets('Bangla shows the list and filter chips without errors', (
+    tester,
+  ) async {
+    await pumpApp(tester, sample(), locale: const Locale('bn'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('সব'), findsOneWidget);
+    expect(find.text('শিরোনাম a'), findsOneWidget);
   });
 
   testWidgets('empty state', (tester) async {
@@ -126,14 +142,44 @@ void main() {
     expect(find.text("Couldn't mark as read"), findsOneWidget);
     expect(find.text('RETRY'), findsOneWidget);
     expect(find.textContaining('Failure'), findsNothing);
+    expect(find.byType(NoticeSheet), findsNothing, reason: 'save failed');
 
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('RETRY'));
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsOneWidget);
+    expect(find.byType(NoticeSheet), findsOneWidget, reason: 'retry worked');
+  });
+
+  testWidgets('the snackbar closes after 2 seconds', (tester) async {
+    final repo = sample()..saveFailure = const Failure();
+    await pumpApp(tester, repo);
+    await tester.tap(find.text('Title a'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('New'), findsOneWidget);
+    expect(find.text('RETRY'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('RETRY'), findsNothing);
   });
+
+  for (final swipe in {
+    'left': const Offset(-400, 0),
+    'right': const Offset(400, 0),
+    'down': const Offset(0, 200),
+  }.entries) {
+    testWidgets('swiping the snackbar ${swipe.key} closes it', (tester) async {
+      final repo = sample()..saveFailure = const Failure();
+      await pumpApp(tester, repo);
+      await tester.tap(find.text('Title a'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.drag(find.text("Couldn't mark as read"), swipe.value);
+      await tester.pumpAndSettle();
+      expect(find.text('RETRY'), findsNothing);
+    });
+  }
 
   testWidgets('Unread filter shows "all caught up" when nothing is unread', (
     tester,
@@ -169,10 +215,12 @@ void main() {
     await tester.tap(find.text('Debug options'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Return an empty list'));
-    await tester.pump();
-    await tester.pump();
+    expect(find.byType(DebugSheet), findsOneWidget);
 
+    await tester.tap(find.text('Return an empty list'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DebugSheet), findsNothing, reason: 'sheet closes');
     expect(
       repo.calls.where((c) => c == 'fetch'),
       hasLength(2),

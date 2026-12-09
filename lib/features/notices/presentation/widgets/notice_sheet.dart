@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/helper/notice_time_formatter.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -11,13 +11,22 @@ Future<void> openNotice(
   BuildContext context,
   NoticesController controller,
   Notice notice,
-) {
-  if (!notice.isRead) {
-    setNoticeRead(context, controller, notice.id, isRead: true);
-  }
+) async {
+  if (notice.isRead) return _showSheet(context, notice);
+  if (controller.isSaving(notice.id)) return;
+
+  await runWithRetry(context, () async {
+    final saved = await controller.setRead(notice.id, isRead: true);
+    if (saved && context.mounted) await _showSheet(context, notice);
+    return saved;
+  }, 'snack.markReadFailed');
+}
+
+Future<void> _showSheet(BuildContext context, Notice notice) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    backgroundColor: Colors.transparent,
     constraints: BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
     builder: (_) => NoticeSheet(notice: notice),
   );

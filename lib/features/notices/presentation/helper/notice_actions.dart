@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/notice.dart';
@@ -15,7 +15,15 @@ void showNoticeSnackBar(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(message),
+        persist: false,
+        duration: const Duration(seconds: 2),
+        dismissDirection: DismissDirection.horizontal,
+        content: Dismissible(
+          key: UniqueKey(),
+          direction: DismissDirection.down,
+          onDismissed: (_) => messenger.hideCurrentSnackBar(),
+          child: SizedBox(width: double.infinity, child: Text(message)),
+        ),
         action: actionLabel == null
             ? null
             : SnackBarAction(label: actionLabel, onPressed: onAction!),

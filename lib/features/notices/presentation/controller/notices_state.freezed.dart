@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'notices_state.dart';
@@ -9,6 +9,7 @@ part of 'notices_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $NoticesStateCopyWith<NoticesState> get copyWith => _$NoticesStateCopyWithImpl<N
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoticesState&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other.pendingIds, pendingIds));
+  final _this = this as NoticesState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoticesState&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&const DeepCollectionEquality().equals(other.pendingIds, _this.pendingIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),filter,const DeepCollectionEquality().hash(pendingIds));
+int get hashCode {
+  final _this = this as NoticesState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.filter,const DeepCollectionEquality().hash(_this.pendingIds));
+}
 
 @override
 String toString() {
-  return 'NoticesState(items: $items, filter: $filter, pendingIds: $pendingIds)';
+  final _this = this as NoticesState;
+  return 'NoticesState(items: ${_this.items}, filter: ${_this.filter}, pendingIds: ${_this.pendingIds})';
 }
 
 
@@ -63,7 +69,7 @@ class _$NoticesStateCopyWithImpl<$Res>
 /// Create a copy of NoticesState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? filter = null,Object? pendingIds = null,}) {
-  return _then(_self.copyWith(
+  return _then(NoticesState(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<Notice>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as NoticeFilter,pendingIds: null == pendingIds ? _self.pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return $default(_that.items,_that.filter,_that.pendingIds);case _:
 
 
 class _NoticesState extends NoticesState {
-  const _NoticesState({required final  List<Notice> items, this.filter = NoticeFilter.all, final  Set<String> pendingIds = const <String>{}}): _items = items,_pendingIds = pendingIds,super._();
+  const _NoticesState({required  List<Notice> items, this.filter = NoticeFilter.all,  Set<String> pendingIds = const <String>{}}): _items = items,_pendingIds = pendingIds,super._();
   
 
  final  List<Notice> _items;
@@ -237,16 +243,18 @@ _$NoticesStateCopyWith<_NoticesState> get copyWith => __$NoticesStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoticesState&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other._pendingIds, _pendingIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoticesState&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other.pendingIds, _pendingIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),filter,const DeepCollectionEquality().hash(_pendingIds));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),filter,const DeepCollectionEquality().hash(_pendingIds));
+}
 
 @override
 String toString() {
-  return 'NoticesState(items: $items, filter: $filter, pendingIds: $pendingIds)';
+    return 'NoticesState(items: $items, filter: $filter, pendingIds: $pendingIds)';
 }
 
 
