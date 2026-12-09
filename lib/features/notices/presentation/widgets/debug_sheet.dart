@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/app_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
-/// The small debug switch from the brief, in a bottom sheet.
 Future<void> showDebugSheet(BuildContext context) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,

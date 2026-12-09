@@ -14,13 +14,14 @@ void main() {
   late DebugFlags flags;
 
   /// A fresh "app run": new fake server memory, same local storage.
-  Future<NoticesRepositoryImpl> boot() async {
+  Future<NoticesRepositoryImpl> boot({bool online = true}) async {
     final prefs = await SharedPreferences.getInstance();
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.test'));
     dio.httpClientAdapter = MockNoticesAdapter(
       assetLoader: () async => File('assets/mock/notices.json').readAsString(),
       flags: flags,
       config: const MockApiConfig.instant(),
+      isOnline: () async => online,
     );
     return NoticesRepositoryImpl(NoticesApi(dio), ReadStateLocalSource(prefs));
   }
@@ -96,5 +97,14 @@ void main() {
     final repo = await boot();
     flags.emptyResponse = true;
     expect(await repo.fetchNotices(), isEmpty);
+  });
+
+  test('with no internet, load and save fail as a NetworkFailure', () async {
+    final offline = await boot(online: false);
+    await expectLater(offline.fetchNotices(), throwsA(isA<NetworkFailure>()));
+    await expectLater(
+      offline.markRead('n_001'),
+      throwsA(isA<NetworkFailure>()),
+    );
   });
 }

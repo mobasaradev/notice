@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/notice_filter.dart';
 
-/// All / Unread plus a chip per category (bonus), wrapping onto a second row
-/// like the wireframe.
 class FilterChips extends StatelessWidget {
   const FilterChips({
     required this.selected,

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
-/// Icon in a soft circle, a title, a line of text and an optional action.
-/// Used for the empty, error and "all caught up" states.
 class StateMessageView extends StatelessWidget {
   const StateMessageView({
     required this.icon,

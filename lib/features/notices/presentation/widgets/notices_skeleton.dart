@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
-/// Five grey placeholder rows (tile + two bars) with a soft pulse.
 class NoticesSkeleton extends StatefulWidget {
   const NoticesSkeleton({super.key});
 

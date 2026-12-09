@@ -33,7 +33,7 @@ There are no random errors.
 |---|---|
 | **Loading** | Just start the app or tap Retry. The mock API answers after **5 seconds**, so the skeleton stays visible for the full 5 s. |
 | **Empty** | Turn on **Return an empty list**, then pull to refresh (or restart). To do it in code, return `const []` where `// To test the empty state by hand` is written in `mock_notices_adapter.dart`. |
-| **Error + Retry** | Turn on **Fail the next load** (you can flip it while the skeleton is showing). The error view appears; tap **Retry** and it loads. The switch turns itself off after one failure. |
+| **Error + Retry** | **Turn the internet off** (airplane mode) and open the app or tap Retry: the error view shows. Turn it back on and tap Retry: it loads. Or turn on **Fail the next load** (you can flip it while the skeleton is showing). The error view appears; tap **Retry** and it loads. The switch turns itself off after one failure. |
 | **Save failed (rollback)** | Turn on **Fail the next save**, then open an unread notice. It goes unread again and a snackbar offers **RETRY**. |
 | **All caught up** | Filter **Unread**, then **Mark all read** (or read them all). |
 
@@ -106,10 +106,7 @@ assets/mock/       notices.json (12 notices)      assets/translations/  en.json,
 
 ## What I cut / limits
 
-- **"Turn off the internet" does not trigger the error state.** The mock adapter never
-  touches the network, so airplane mode changes nothing. The **Fail the next load** switch
-  covers the same path (the error view and Retry). With a real server, Dio's connection
-  errors map to `NetworkFailure` and show the same view.
+- **The mock "server" checks real connectivity** (a DNS lookup, in parallel with the 5 s wait). With the internet off, loads and saves fail like a real server would, so the error state, Retry and the rollback all appear. Because it checks the device's network, an emulator with a working connection counts as online.
 - No reset button for read state (clear app data instead).
 - No pagination, search or push notifications.
 - Not yet run on a physical device or emulator in this environment: it is covered by

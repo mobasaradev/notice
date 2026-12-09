@@ -11,10 +11,6 @@ IconData categoryIcon(NoticeCategory category) => switch (category) {
   NoticeCategory.general => Icons.campaign_outlined,
 };
 
-/// One notice. Opens in place: tapping shows the full text under the title.
-///
-/// Unread is shown with more than colour: a "New" label, a bold title and a
-/// stronger border. Read cards fade back.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     required this.notice,

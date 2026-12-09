@@ -38,13 +38,21 @@ class MockNoticesAdapter implements HttpClientAdapter {
     required Future<String> Function() assetLoader,
     required DebugFlags flags,
     MockApiConfig config = const MockApiConfig(),
+    Future<bool> Function() isOnline = _alwaysOnline,
   }) : _assetLoader = assetLoader,
        _flags = flags,
-       _config = config;
+       _config = config,
+       _isOnline = isOnline;
+
+  static Future<bool> _alwaysOnline() async => true;
 
   final Future<String> Function() _assetLoader;
   final DebugFlags _flags;
   final MockApiConfig _config;
+
+  /// Asked on every request: with no connection the fake server is
+  /// unreachable, exactly like a real one.
+  final Future<bool> Function() _isOnline;
 
   List<Map<String, dynamic>>? _notices;
   static final _singleRoute = RegExp(r'^/notices/([^/]+)/(read|unread)$');
@@ -56,7 +64,18 @@ class MockNoticesAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     final isLoad = options.method.toUpperCase() == 'GET';
-    await Future<void>.delayed(isLoad ? _config.loadDelay : _config.saveDelay);
+    // The connection check runs while we wait, so it adds no extra delay.
+    final delay = Future<void>.delayed(
+      isLoad ? _config.loadDelay : _config.saveDelay,
+    );
+    final online = await _isOnline();
+    await delay;
+    if (!online) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'No internet connection',
+      );
+    }
 
     // Checked after the delay so the switch can be flipped while loading.
     final shouldFail = isLoad

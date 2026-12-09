@@ -9,6 +9,7 @@ import '../../features/notices/data/notices_repository_impl.dart';
 import '../../features/notices/data/read_state_local_source.dart';
 import '../../features/notices/domain/notices_repository.dart';
 import '../debug/debug_flags.dart';
+import '../network/device_connectivity.dart';
 
 part 'app_providers.g.dart';
 
@@ -36,6 +37,7 @@ Dio dio(Ref ref) {
   dio.httpClientAdapter = MockNoticesAdapter(
     assetLoader: () => rootBundle.loadString(_noticesAsset),
     flags: ref.watch(debugFlagsProvider),
+    isOnline: deviceIsOnline,
   );
   return dio;
 }

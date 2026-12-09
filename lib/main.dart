@@ -19,8 +19,6 @@ Future<void> main() async {
       fallbackLocale: const Locale('en'),
       path: 'assets/translations',
       child: ProviderScope(
-        // Riverpod 3 retries failed providers automatically. We turn that off
-        // so the error state shows straight away and "Retry" is the user's call.
         retry: (retryCount, error) => null,
         overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
         child: const NoticeApp(),
