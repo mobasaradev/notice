@@ -14,11 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NoticesState {
 
- List<Notice> get items; NoticeFilter get filter;/// The card that is currently open (only one at a time).
- String? get expandedId;/// Ids with a save in flight. Used to ignore double taps.
- Set<String> get pendingIds;/// Ids that stay on screen in the Unread filter after being read, so a
-/// card does not vanish under the user's finger.
- Set<String> get stickyIds; bool get isMarkingAll; NoticeEvent? get event;
+ List<Notice> get items; NoticeFilter get filter; String? get expandedId; Set<String> get pendingIds;
 /// Create a copy of NoticesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +25,16 @@ $NoticesStateCopyWith<NoticesState> get copyWith => _$NoticesStateCopyWithImpl<N
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoticesState&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.expandedId, expandedId) || other.expandedId == expandedId)&&const DeepCollectionEquality().equals(other.pendingIds, pendingIds)&&const DeepCollectionEquality().equals(other.stickyIds, stickyIds)&&(identical(other.isMarkingAll, isMarkingAll) || other.isMarkingAll == isMarkingAll)&&(identical(other.event, event) || other.event == event));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoticesState&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.expandedId, expandedId) || other.expandedId == expandedId)&&const DeepCollectionEquality().equals(other.pendingIds, pendingIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),filter,expandedId,const DeepCollectionEquality().hash(pendingIds),const DeepCollectionEquality().hash(stickyIds),isMarkingAll,event);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),filter,expandedId,const DeepCollectionEquality().hash(pendingIds));
 
 @override
 String toString() {
-  return 'NoticesState(items: $items, filter: $filter, expandedId: $expandedId, pendingIds: $pendingIds, stickyIds: $stickyIds, isMarkingAll: $isMarkingAll, event: $event)';
+  return 'NoticesState(items: $items, filter: $filter, expandedId: $expandedId, pendingIds: $pendingIds)';
 }
 
 
@@ -49,7 +45,7 @@ abstract mixin class $NoticesStateCopyWith<$Res>  {
   factory $NoticesStateCopyWith(NoticesState value, $Res Function(NoticesState) _then) = _$NoticesStateCopyWithImpl;
 @useResult
 $Res call({
- List<Notice> items, NoticeFilter filter, String? expandedId, Set<String> pendingIds, Set<String> stickyIds, bool isMarkingAll, NoticeEvent? event
+ List<Notice> items, NoticeFilter filter, String? expandedId, Set<String> pendingIds
 });
 
 
@@ -66,16 +62,13 @@ class _$NoticesStateCopyWithImpl<$Res>
 
 /// Create a copy of NoticesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? filter = null,Object? expandedId = freezed,Object? pendingIds = null,Object? stickyIds = null,Object? isMarkingAll = null,Object? event = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? filter = null,Object? expandedId = freezed,Object? pendingIds = null,}) {
   return _then(_self.copyWith(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<Notice>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as NoticeFilter,expandedId: freezed == expandedId ? _self.expandedId : expandedId // ignore: cast_nullable_to_non_nullable
 as String?,pendingIds: null == pendingIds ? _self.pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,stickyIds: null == stickyIds ? _self.stickyIds : stickyIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,isMarkingAll: null == isMarkingAll ? _self.isMarkingAll : isMarkingAll // ignore: cast_nullable_to_non_nullable
-as bool,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
-as NoticeEvent?,
+as Set<String>,
   ));
 }
 
@@ -160,10 +153,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Notice> items,  NoticeFilter filter,  String? expandedId,  Set<String> pendingIds,  Set<String> stickyIds,  bool isMarkingAll,  NoticeEvent? event)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Notice> items,  NoticeFilter filter,  String? expandedId,  Set<String> pendingIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NoticesState() when $default != null:
-return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds,_that.stickyIds,_that.isMarkingAll,_that.event);case _:
+return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds);case _:
   return orElse();
 
 }
@@ -181,10 +174,10 @@ return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Notice> items,  NoticeFilter filter,  String? expandedId,  Set<String> pendingIds,  Set<String> stickyIds,  bool isMarkingAll,  NoticeEvent? event)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Notice> items,  NoticeFilter filter,  String? expandedId,  Set<String> pendingIds)  $default,) {final _that = this;
 switch (_that) {
 case _NoticesState():
-return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds,_that.stickyIds,_that.isMarkingAll,_that.event);case _:
+return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +194,10 @@ return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Notice> items,  NoticeFilter filter,  String? expandedId,  Set<String> pendingIds,  Set<String> stickyIds,  bool isMarkingAll,  NoticeEvent? event)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Notice> items,  NoticeFilter filter,  String? expandedId,  Set<String> pendingIds)?  $default,) {final _that = this;
 switch (_that) {
 case _NoticesState() when $default != null:
-return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds,_that.stickyIds,_that.isMarkingAll,_that.event);case _:
+return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds);case _:
   return null;
 
 }
@@ -216,7 +209,7 @@ return $default(_that.items,_that.filter,_that.expandedId,_that.pendingIds,_that
 
 
 class _NoticesState extends NoticesState {
-  const _NoticesState({required final  List<Notice> items, this.filter = NoticeFilter.all, this.expandedId, final  Set<String> pendingIds = const <String>{}, final  Set<String> stickyIds = const <String>{}, this.isMarkingAll = false, this.event}): _items = items,_pendingIds = pendingIds,_stickyIds = stickyIds,super._();
+  const _NoticesState({required final  List<Notice> items, this.filter = NoticeFilter.all, this.expandedId, final  Set<String> pendingIds = const <String>{}}): _items = items,_pendingIds = pendingIds,super._();
   
 
  final  List<Notice> _items;
@@ -227,30 +220,14 @@ class _NoticesState extends NoticesState {
 }
 
 @override@JsonKey() final  NoticeFilter filter;
-/// The card that is currently open (only one at a time).
 @override final  String? expandedId;
-/// Ids with a save in flight. Used to ignore double taps.
  final  Set<String> _pendingIds;
-/// Ids with a save in flight. Used to ignore double taps.
 @override@JsonKey() Set<String> get pendingIds {
   if (_pendingIds is EqualUnmodifiableSetView) return _pendingIds;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableSetView(_pendingIds);
 }
 
-/// Ids that stay on screen in the Unread filter after being read, so a
-/// card does not vanish under the user's finger.
- final  Set<String> _stickyIds;
-/// Ids that stay on screen in the Unread filter after being read, so a
-/// card does not vanish under the user's finger.
-@override@JsonKey() Set<String> get stickyIds {
-  if (_stickyIds is EqualUnmodifiableSetView) return _stickyIds;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_stickyIds);
-}
-
-@override@JsonKey() final  bool isMarkingAll;
-@override final  NoticeEvent? event;
 
 /// Create a copy of NoticesState
 /// with the given fields replaced by the non-null parameter values.
@@ -262,16 +239,16 @@ _$NoticesStateCopyWith<_NoticesState> get copyWith => __$NoticesStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoticesState&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.expandedId, expandedId) || other.expandedId == expandedId)&&const DeepCollectionEquality().equals(other._pendingIds, _pendingIds)&&const DeepCollectionEquality().equals(other._stickyIds, _stickyIds)&&(identical(other.isMarkingAll, isMarkingAll) || other.isMarkingAll == isMarkingAll)&&(identical(other.event, event) || other.event == event));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoticesState&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.expandedId, expandedId) || other.expandedId == expandedId)&&const DeepCollectionEquality().equals(other._pendingIds, _pendingIds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),filter,expandedId,const DeepCollectionEquality().hash(_pendingIds),const DeepCollectionEquality().hash(_stickyIds),isMarkingAll,event);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),filter,expandedId,const DeepCollectionEquality().hash(_pendingIds));
 
 @override
 String toString() {
-  return 'NoticesState(items: $items, filter: $filter, expandedId: $expandedId, pendingIds: $pendingIds, stickyIds: $stickyIds, isMarkingAll: $isMarkingAll, event: $event)';
+  return 'NoticesState(items: $items, filter: $filter, expandedId: $expandedId, pendingIds: $pendingIds)';
 }
 
 
@@ -282,7 +259,7 @@ abstract mixin class _$NoticesStateCopyWith<$Res> implements $NoticesStateCopyWi
   factory _$NoticesStateCopyWith(_NoticesState value, $Res Function(_NoticesState) _then) = __$NoticesStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Notice> items, NoticeFilter filter, String? expandedId, Set<String> pendingIds, Set<String> stickyIds, bool isMarkingAll, NoticeEvent? event
+ List<Notice> items, NoticeFilter filter, String? expandedId, Set<String> pendingIds
 });
 
 
@@ -299,16 +276,13 @@ class __$NoticesStateCopyWithImpl<$Res>
 
 /// Create a copy of NoticesState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? filter = null,Object? expandedId = freezed,Object? pendingIds = null,Object? stickyIds = null,Object? isMarkingAll = null,Object? event = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? filter = null,Object? expandedId = freezed,Object? pendingIds = null,}) {
   return _then(_NoticesState(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<Notice>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as NoticeFilter,expandedId: freezed == expandedId ? _self.expandedId : expandedId // ignore: cast_nullable_to_non_nullable
 as String?,pendingIds: null == pendingIds ? _self._pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,stickyIds: null == stickyIds ? _self._stickyIds : stickyIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,isMarkingAll: null == isMarkingAll ? _self.isMarkingAll : isMarkingAll // ignore: cast_nullable_to_non_nullable
-as bool,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
-as NoticeEvent?,
+as Set<String>,
   ));
 }
 

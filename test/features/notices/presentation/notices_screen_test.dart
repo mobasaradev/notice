@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets('error state with a Retry that works', (tester) async {
-    final repo = sample()..loadFailure = const NetworkFailure();
+    final repo = sample()..loadFailure = const Failure();
     await pumpApp(tester, repo);
 
     expect(find.text("Couldn't load notices"), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
   });
 
   testWidgets('a failed save rolls back and offers Retry', (tester) async {
-    final repo = sample()..saveFailure = const ServerFailure();
+    final repo = sample()..saveFailure = const Failure();
     await pumpApp(tester, repo);
 
     await tester.tap(find.text('Title a'));

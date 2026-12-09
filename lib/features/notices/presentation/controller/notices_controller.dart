@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/di/app_providers.dart';
@@ -7,193 +5,144 @@ import '../../domain/failures.dart';
 import '../../domain/notice.dart';
 import '../../domain/notice_filter.dart';
 import '../../domain/notices_repository.dart';
-import 'notice_event.dart';
 import 'notices_state.dart';
 
 part 'notices_controller.g.dart';
 
 @riverpod
 class NoticesController extends _$NoticesController {
-  NoticesRepository get _repo => ref.read(noticesRepositoryProvider);
+  bool _isRefreshing = false;
 
-  bool _refreshing = false;
+  NoticesRepository get _repository => ref.read(noticesRepositoryProvider);
 
   @override
   Future<NoticesState> build() async {
-    return NoticesState(items: await _repo.fetchNotices());
+    return NoticesState(items: await _repository.fetchNotices());
   }
 
-  // ---- loading ----------------------------------------------------------
-
-  /// Retry from the error view: back to skeletons and fetch again.
   void reload() => ref.invalidateSelf();
 
-  /// Pull to refresh. Keeps the list on screen; on failure it says so kindly.
-  Future<void> refresh() async {
-    final current = state.value;
-    if (current == null) return reload();
-    if (_refreshing) return;
-    _refreshing = true;
+  Future<bool> refresh() async {
+    if (state.value == null) {
+      reload();
+      return true;
+    }
+    if (_isRefreshing) return true;
+
+    _isRefreshing = true;
     try {
-      final fresh = await _repo.fetchNotices();
-      if (!ref.mounted) return;
-      _update(
-        (s) => s.copyWith(
-          items: _mergeFresh(s, fresh),
-          stickyIds: const {},
-          expandedId: null,
-        ),
-      );
+      final fresh = await _repository.fetchNotices();
+      if (ref.mounted) {
+        _update(
+          (s) => s.copyWith(items: _keepPending(s, fresh), expandedId: null),
+        );
+      }
+      return true;
     } on Failure {
-      if (!ref.mounted) return;
-      _update((s) => s.copyWith(event: RefreshFailed()));
+      return false;
     } finally {
-      _refreshing = false;
+      _isRefreshing = false;
     }
   }
 
-  /// Notices with a save in flight keep their local (optimistic) state, so a
-  /// refresh can never undo a tap that has not been answered yet.
-  List<Notice> _mergeFresh(NoticesState s, List<Notice> fresh) {
-    if (s.pendingIds.isEmpty && !s.isMarkingAll) return fresh;
-    final local = {for (final n in s.items) n.id: n};
+  void setFilter(NoticeFilter filter) {
+    _update((s) => s.copyWith(filter: filter, expandedId: null));
+  }
+
+  Future<bool> toggleExpand(String id) async {
+    final isOpen = state.value?.expandedId == id;
+    _update((s) => s.copyWith(expandedId: isOpen ? null : id));
+    return isOpen || await setRead(id, isRead: true);
+  }
+
+  Future<bool> setRead(String id, {required bool isRead}) {
+    return _save(
+      {id},
+      isRead: isRead,
+      save: () {
+        return isRead ? _repository.markRead(id) : _repository.markUnread(id);
+      },
+    );
+  }
+
+  Future<bool> markAllRead() {
+    final pendingIds = state.value?.pendingIds ?? const <String>{};
+    final unreadIds = {
+      for (final notice in state.value?.items ?? const <Notice>[])
+        if (!notice.isRead && !pendingIds.contains(notice.id)) notice.id,
+    };
+    return _save(unreadIds, isRead: true, save: _repository.markAllRead);
+  }
+
+  Future<bool> _save(
+    Set<String> ids, {
+    required bool isRead,
+    required Future<void> Function() save,
+  }) async {
+    final current = state.value;
+    if (current == null || ids.isEmpty) return true;
+    if (ids.any(current.pendingIds.contains)) return true;
+
+    _update(
+      (s) => s.copyWith(
+        items: _withReadState(s.items, ids, isRead),
+        pendingIds: {...s.pendingIds, ...ids},
+      ),
+    );
+
+    try {
+      await save();
+      if (ref.mounted) _finish(ids);
+      return true;
+    } on Failure {
+      if (ref.mounted) {
+        _finish(ids, rollbackTo: !isRead);
+      }
+      return false;
+    }
+  }
+
+  void _finish(Set<String> ids, {bool? rollbackTo}) {
+    _update(
+      (s) => s.copyWith(
+        items: rollbackTo == null
+            ? s.items
+            : _withReadState(s.items, ids, rollbackTo),
+        pendingIds: s.pendingIds.difference(ids),
+        expandedId: rollbackTo != null && ids.contains(s.expandedId)
+            ? null
+            : s.expandedId,
+      ),
+    );
+  }
+
+  List<Notice> _keepPending(NoticesState s, List<Notice> fresh) {
+    final localReadState = {for (final n in s.items) n.id: n.isRead};
     return [
-      for (final n in fresh)
-        if ((s.pendingIds.contains(n.id) || s.isMarkingAll) &&
-            local[n.id] != null)
-          n.copyWith(isRead: local[n.id]!.isRead)
+      for (final notice in fresh)
+        if (s.pendingIds.contains(notice.id))
+          notice.copyWith(isRead: localReadState[notice.id] ?? notice.isRead)
         else
-          n,
+          notice,
     ];
   }
 
-  // ---- ui state ---------------------------------------------------------
-
-  void setFilter(NoticeFilter filter) => _update(
-    (s) => s.copyWith(filter: filter, stickyIds: const {}, expandedId: null),
-  );
-
-  /// Opens a card in place; opening an unread card marks it read straight away.
-  void toggleExpand(String id) {
-    final s = state.value;
-    if (s == null) return;
-    if (s.expandedId == id) {
-      _update((s) => s.copyWith(expandedId: null));
-      return;
-    }
-    _update((s) => s.copyWith(expandedId: id));
-    unawaited(markRead(id));
+  List<Notice> _withReadState(
+    List<Notice> items,
+    Set<String> ids,
+    bool isRead,
+  ) {
+    return [
+      for (final notice in items)
+        if (ids.contains(notice.id))
+          notice.copyWith(isRead: isRead)
+        else
+          notice,
+    ];
   }
-
-  void consumeEvent() => _update((s) => s.copyWith(event: null));
-
-  // ---- read / unread ----------------------------------------------------
-
-  Future<void> markRead(String id) => _setRead(id, true, announce: false);
-
-  Future<void> markUnread(String id) => _setRead(id, false, announce: false);
-
-  /// Swipe: flips the state and offers Undo.
-  Future<void> toggleRead(String id) {
-    final notice = _find(state.value, id);
-    if (notice == null) return Future.value();
-    return _setRead(id, !notice.isRead, announce: true);
-  }
-
-  /// Optimistic update with rollback.
-  ///
-  /// 1. Flip the notice at once (the badge counts down immediately).
-  /// 2. Ask the repository to save.
-  /// 3. If that fails, flip it back and tell the screen to offer Retry.
-  ///
-  /// Ignored while a save for the same id is in flight (double-tap guard).
-  Future<void> _setRead(
-    String id,
-    bool target, {
-    required bool announce,
-  }) async {
-    final s = state.value;
-    if (s == null || s.isMarkingAll || s.pendingIds.contains(id)) return;
-    final notice = _find(s, id);
-    if (notice == null || notice.isRead == target) return;
-
-    state = AsyncData(
-      s.copyWith(
-        items: _withRead(s.items, {id}, target),
-        pendingIds: {...s.pendingIds, id},
-        stickyIds: {...s.stickyIds, id},
-        event: announce ? ReadToggled(id, isRead: target) : s.event,
-      ),
-    );
-
-    try {
-      await (target ? _repo.markRead(id) : _repo.markUnread(id));
-      if (!ref.mounted) return;
-      _update((s) => s.copyWith(pendingIds: {...s.pendingIds}..remove(id)));
-    } on Failure {
-      if (!ref.mounted) return;
-      _update(
-        (s) => s.copyWith(
-          items: _withRead(s.items, {id}, !target),
-          pendingIds: {...s.pendingIds}..remove(id),
-          expandedId: s.expandedId == id ? null : s.expandedId,
-          event: target ? MarkReadFailed(id) : MarkUnreadFailed(id),
-        ),
-      );
-    }
-  }
-
-  /// Marks everything read, with rollback of exactly the notices it changed.
-  Future<void> markAllRead() async {
-    final s = state.value;
-    if (s == null || s.isMarkingAll) return;
-    final ids = {
-      for (final n in s.items)
-        if (!n.isRead) n.id,
-    };
-    if (ids.isEmpty) return;
-
-    state = AsyncData(
-      s.copyWith(
-        items: _withRead(s.items, ids, true),
-        isMarkingAll: true,
-        stickyIds: const {},
-      ),
-    );
-
-    try {
-      await _repo.markAllRead();
-      if (!ref.mounted) return;
-      _update((s) => s.copyWith(isMarkingAll: false));
-    } on Failure {
-      if (!ref.mounted) return;
-      _update(
-        (s) => s.copyWith(
-          items: _withRead(s.items, ids, false),
-          isMarkingAll: false,
-          event: MarkAllFailed(),
-        ),
-      );
-    }
-  }
-
-  // ---- helpers ----------------------------------------------------------
 
   void _update(NoticesState Function(NoticesState) change) {
     final current = state.value;
-    if (current == null) return;
-    state = AsyncData(change(current));
+    if (current != null) state = AsyncData(change(current));
   }
-
-  Notice? _find(NoticesState? s, String id) {
-    if (s == null) return null;
-    for (final n in s.items) {
-      if (n.id == id) return n;
-    }
-    return null;
-  }
-
-  List<Notice> _withRead(List<Notice> items, Set<String> ids, bool isRead) => [
-    for (final n in items) ids.contains(n.id) ? n.copyWith(isRead: isRead) : n,
-  ];
 }

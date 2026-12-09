@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notice/core/debug/debug_flags.dart';
 import 'package:notice/features/notices/data/mock_notices_adapter.dart';
 import 'package:notice/features/notices/data/notices_api.dart';
 import 'package:notice/features/notices/data/notices_repository_impl.dart';
@@ -11,24 +10,24 @@ import 'package:notice/features/notices/domain/failures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  late DebugFlags flags;
+  late MockNoticesAdapter server;
 
   /// A fresh "app run": new fake server memory, same local storage.
   Future<NoticesRepositoryImpl> boot({bool online = true}) async {
     final prefs = await SharedPreferences.getInstance();
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.test'));
-    dio.httpClientAdapter = MockNoticesAdapter(
+    server = MockNoticesAdapter(
       assetLoader: () async => File('assets/mock/notices.json').readAsString(),
-      flags: flags,
-      config: const MockApiConfig.instant(),
+      loadDelay: Duration.zero,
+      saveDelay: Duration.zero,
       isOnline: () async => online,
     );
+    dio.httpClientAdapter = server;
     return NoticesRepositoryImpl(NoticesApi(dio), ReadStateLocalSource(prefs));
   }
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    flags = DebugFlags();
   });
 
   test('loads 12 notices, newest first', () async {
@@ -47,8 +46,8 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'https://mock.test'));
     dio.httpClientAdapter = MockNoticesAdapter(
       assetLoader: () async => File('assets/mock/notices.json').readAsString(),
-      flags: flags,
-      config: const MockApiConfig.instant(),
+      loadDelay: Duration.zero,
+      saveDelay: Duration.zero,
     );
     final response = await NoticesApi(dio).fetchNotices(unreadOnly: true);
     expect(response.notices, hasLength(6));
@@ -77,10 +76,14 @@ void main() {
   test('a failing save throws a Failure and saves nothing', () async {
     final repo = await boot();
     await repo.fetchNotices();
-    flags.failNextSave = true;
+    server.failNextSave.value = true;
 
-    await expectLater(repo.markRead('n_001'), throwsA(isA<ServerFailure>()));
-    expect(flags.failNextSave, isFalse, reason: 'switch turns itself off');
+    await expectLater(repo.markRead('n_001'), throwsA(isA<Failure>()));
+    expect(
+      server.failNextSave.value,
+      isFalse,
+      reason: 'switch turns itself off',
+    );
 
     final notices = await (await boot()).fetchNotices();
     expect(notices.firstWhere((n) => n.id == 'n_001').isRead, isFalse);
@@ -88,23 +91,20 @@ void main() {
 
   test('a failing load throws once, then works', () async {
     final repo = await boot();
-    flags.failNextLoad = true;
-    await expectLater(repo.fetchNotices(), throwsA(isA<ServerFailure>()));
+    server.failNextLoad.value = true;
+    await expectLater(repo.fetchNotices(), throwsA(isA<Failure>()));
     expect(await repo.fetchNotices(), isNotEmpty);
   });
 
   test('the empty switch returns an empty list', () async {
     final repo = await boot();
-    flags.emptyResponse = true;
+    server.emptyResponse.value = true;
     expect(await repo.fetchNotices(), isEmpty);
   });
 
-  test('with no internet, load and save fail as a NetworkFailure', () async {
+  test('with no internet, load and save fail with a Failure', () async {
     final offline = await boot(online: false);
-    await expectLater(offline.fetchNotices(), throwsA(isA<NetworkFailure>()));
-    await expectLater(
-      offline.markRead('n_001'),
-      throwsA(isA<NetworkFailure>()),
-    );
+    await expectLater(offline.fetchNotices(), throwsA(isA<Failure>()));
+    await expectLater(offline.markRead('n_001'), throwsA(isA<Failure>()));
   });
 }

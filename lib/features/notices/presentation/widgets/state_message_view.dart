@@ -23,10 +23,9 @@ class StateMessageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final spacing = context.spacing;
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(spacing.xl),
+        padding: EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -39,7 +38,7 @@ class StateMessageView extends StatelessWidget {
               ),
               child: Icon(icon, size: 36, color: iconColor),
             ),
-            SizedBox(height: spacing.lg),
+            SizedBox(height: AppSpacing.lg),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -47,7 +46,7 @@ class StateMessageView extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            SizedBox(height: spacing.xs),
+            SizedBox(height: AppSpacing.xs),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -55,7 +54,7 @@ class StateMessageView extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            if (action != null) ...[SizedBox(height: spacing.lg), action!],
+            if (action != null) ...[SizedBox(height: AppSpacing.lg), action!],
           ],
         ),
       ),

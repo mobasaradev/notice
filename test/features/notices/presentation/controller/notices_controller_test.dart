@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice/core/di/app_providers.dart';
 import 'package:notice/features/notices/domain/failures.dart';
 import 'package:notice/features/notices/domain/notice_filter.dart';
-import 'package:notice/features/notices/presentation/controller/notice_event.dart';
 import 'package:notice/features/notices/presentation/controller/notices_controller.dart';
 import 'package:notice/features/notices/presentation/controller/notices_state.dart';
 
@@ -61,26 +60,25 @@ void main() {
     },
   );
 
-  test('a failed save rolls the notice back to unread with an event', () async {
+  test('a failed save rolls the notice back to unread', () async {
     final controller = await start();
-    repo.saveFailure = const ServerFailure();
+    repo.saveFailure = const Failure();
 
-    await controller.markRead('a');
+    final saved = await controller.setRead('a', isRead: true);
 
+    expect(saved, isFalse);
     expect(isRead('a'), isFalse);
     expect(current().unreadCount, 2);
     expect(current().pendingIds, isEmpty);
-    expect(current().event, isA<MarkReadFailed>());
-    expect((current().event! as MarkReadFailed).id, 'a');
   });
 
   test('retry after a rollback works', () async {
     final controller = await start();
-    repo.saveFailure = const NetworkFailure();
-    await controller.markRead('a');
+    repo.saveFailure = const Failure();
+    await controller.setRead('a', isRead: true);
     expect(isRead('a'), isFalse);
 
-    await controller.markRead('a');
+    await controller.setRead('a', isRead: true);
     expect(isRead('a'), isTrue);
   });
 
@@ -88,8 +86,8 @@ void main() {
     final controller = await start();
     repo.gate = Completer<void>();
 
-    final first = controller.markRead('a');
-    final second = controller.markRead('a');
+    final first = controller.setRead('a', isRead: true);
+    final second = controller.setRead('a', isRead: true);
     repo.gate!.complete();
     await Future.wait([first, second]);
 
@@ -98,16 +96,15 @@ void main() {
 
   test('mark all read changes everything and can be rolled back', () async {
     final controller = await start();
-    repo.saveFailure = const ServerFailure();
+    repo.saveFailure = const Failure();
 
-    await controller.markAllRead();
+    expect(await controller.markAllRead(), isFalse);
 
     expect(current().unreadCount, 2, reason: 'a and b are unread again');
     expect(isRead('c'), isTrue, reason: 'already-read stays read');
-    expect(current().isMarkingAll, isFalse);
-    expect(current().event, isA<MarkAllFailed>());
+    expect(current().pendingIds, isEmpty);
 
-    await controller.markAllRead();
+    expect(await controller.markAllRead(), isTrue);
     expect(current().unreadCount, 0);
   });
 
@@ -123,47 +120,29 @@ void main() {
     expect(repo.calls.where((c) => c == 'read-all'), hasLength(1));
   });
 
-  test('swipe toggles read state and announces it for undo', () async {
+  test('a failed change to unread rolls back to read', () async {
     final controller = await start();
+    repo.saveFailure = const Failure();
 
-    await controller.toggleRead('a');
-    expect(isRead('a'), isTrue);
-    expect(current().event, isA<ReadToggled>());
+    final saved = await controller.setRead('c', isRead: false);
 
-    await controller.toggleRead('a');
-    expect(isRead('a'), isFalse);
-  });
-
-  test('a failed swipe to unread rolls back to read', () async {
-    final controller = await start();
-    repo.saveFailure = const ServerFailure();
-
-    await controller.toggleRead('c');
-
+    expect(saved, isFalse);
     expect(isRead('c'), isTrue);
-    expect(current().event, isA<MarkUnreadFailed>());
   });
 
-  test(
-    'a read notice stays visible in the Unread filter until you leave',
-    () async {
-      final controller = await start();
-      controller.setFilter(NoticeFilter.unread);
-      expect(current().visible.map((n) => n.id), ['a', 'b']);
+  test('a notice leaves the Unread filter as soon as it is read', () async {
+    final controller = await start();
+    controller.setFilter(NoticeFilter.unread);
+    expect(current().visible.map((n) => n.id), ['a', 'b']);
 
-      await controller.markRead('a');
-      expect(current().visible.map((n) => n.id), ['a', 'b']);
-
-      controller.setFilter(NoticeFilter.all);
-      controller.setFilter(NoticeFilter.unread);
-      expect(current().visible.map((n) => n.id), ['b']);
-    },
-  );
+    await controller.setRead('a', isRead: true);
+    expect(current().visible.map((n) => n.id), ['b']);
+  });
 
   test('refresh does not undo a save that is still in flight', () async {
     final controller = await start();
     repo.gate = Completer<void>();
-    final save = controller.markRead('a');
+    final save = controller.setRead('a', isRead: true);
 
     await controller.refresh(); // server still says "a" is unread
     expect(isRead('a'), isTrue);
@@ -174,16 +153,15 @@ void main() {
 
   test('a failed refresh keeps the list and reports it', () async {
     final controller = await start();
-    repo.loadFailure = const NetworkFailure();
+    repo.loadFailure = const Failure();
 
-    await controller.refresh();
+    expect(await controller.refresh(), isFalse);
 
     expect(current().items, hasLength(3));
-    expect(current().event, isA<RefreshFailed>());
   });
 
   test('a failed first load becomes an error, and reload recovers', () async {
-    repo.loadFailure = const NetworkFailure();
+    repo.loadFailure = const Failure();
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [noticesRepositoryProvider.overrideWithValue(repo)],
@@ -193,7 +171,7 @@ void main() {
 
     await expectLater(
       container.read(noticesControllerProvider.future),
-      throwsA(isA<NetworkFailure>()),
+      throwsA(isA<Failure>()),
     );
     expect(container.read(noticesControllerProvider).hasError, isTrue);
 

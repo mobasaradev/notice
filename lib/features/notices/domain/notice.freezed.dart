@@ -14,8 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Notice {
 
- String get id; NoticeCategory get category; String get titleEn; String get titleBn; String get bodyEn; String get bodyBn; DateTime get publishedAt; bool get isRead;/// Optional link, shown as an attachment chip.
- String? get link;
+ String get id; NoticeCategory get category; String get titleEn; String get titleBn; String get bodyEn; String get bodyBn; DateTime get publishedAt; bool get isRead; String? get link;
 /// Create a copy of Notice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -226,7 +225,6 @@ class _Notice extends Notice {
 @override final  String bodyBn;
 @override final  DateTime publishedAt;
 @override final  bool isRead;
-/// Optional link, shown as an attachment chip.
 @override final  String? link;
 
 /// Create a copy of Notice

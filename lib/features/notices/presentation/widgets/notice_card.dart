@@ -4,14 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/helper/notice_time_formatter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/notice.dart';
-import 'category_tile.dart';
-import 'new_badge.dart';
-import 'notice_body.dart';
+import '../helper/notice_extensions.dart';
 
-/// One notice. Opens in place: tapping shows the full text under the title.
-///
-/// Unread is shown with more than colour: a "New" label, a bold title and a
-/// stronger border. Read cards fade back.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     required this.notice,
@@ -30,87 +24,134 @@ class NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final spacing = context.spacing;
-    final lang = context.locale.languageCode;
-    final unread = !notice.isRead;
+    final language = context.locale.languageCode;
+    final isUnread = !notice.isRead;
 
-    final title = notice.title(lang);
-    final meta =
-        '${formatNoticeTime(context, notice.publishedAt, DateTime.now())}'
-        ' · ${context.tr('category.${notice.category.name}')}';
+    final title = notice.title(language);
+    final time = formatNoticeTime(context, notice.publishedAt, DateTime.now());
+    final category = context.tr('category.${notice.category.name}');
+    final subtitle = '$time · $category';
+
+    final categoryTile = Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.md),
+      ),
+      child: Icon(notice.category.icon, color: scheme.primary),
+    );
+
+    final titleAndSubtitle = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: expanded ? null : 2,
+          overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: isUnread ? FontWeight.w800 : FontWeight.w500,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        Text(
+          subtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+
+    final newBadge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: scheme.primary),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.circle, size: 8, color: scheme.primary),
+          const SizedBox(width: 6),
+          Text(
+            context.tr('badge.new'),
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        categoryTile,
+        SizedBox(width: AppSpacing.md),
+        Expanded(child: titleAndSubtitle),
+        if (isUnread) ...[SizedBox(width: AppSpacing.sm), newBadge],
+      ],
+    );
+
+    final attachmentChip = ActionChip(
+      avatar: const Icon(Icons.attach_file, size: 18),
+      label: Text(context.tr('attachment.label')),
+      onPressed: onOpenLink,
+    );
+
+    final fullText = Padding(
+      padding: EdgeInsets.only(top: AppSpacing.md),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(notice.body(language), style: theme.textTheme.bodyLarge),
+            if (notice.link != null) ...[
+              SizedBox(height: AppSpacing.md),
+              attachmentChip,
+            ],
+          ],
+        ),
+      ),
+    );
 
     return Semantics(
       container: true,
       button: true,
       expanded: expanded,
       label:
-          '${context.tr(unread ? 'a11y.unread' : 'a11y.read')}. $title. $meta',
+          '${context.tr(isUnread ? 'a11y.unread' : 'a11y.read')}. $title. $subtitle',
       onTap: onTap,
       child: AnimatedOpacity(
-        opacity: unread ? 1 : 0.6,
+        opacity: isUnread ? 1 : 0.6,
         duration: const Duration(milliseconds: 250),
         child: Card(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(spacing.radius),
+            borderRadius: BorderRadius.circular(AppSpacing.radius),
             side: BorderSide(
-              color: unread ? scheme.primary : scheme.outlineVariant,
-              width: unread ? 1.5 : 1,
+              color: isUnread ? scheme.primary : scheme.outlineVariant,
+              width: isUnread ? 1.5 : 1,
             ),
           ),
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: EdgeInsets.all(spacing.md),
+              padding: EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CategoryTile(category: notice.category),
-                      SizedBox(width: spacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: expanded ? null : 2,
-                              overflow: expanded
-                                  ? TextOverflow.visible
-                                  : TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: unread
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                            SizedBox(height: spacing.xs),
-                            Text(
-                              meta,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (unread) ...[
-                        SizedBox(width: spacing.sm),
-                        NewBadge(label: context.tr('badge.new')),
-                      ],
-                    ],
-                  ),
+                  header,
                   AnimatedSize(
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                     alignment: Alignment.topCenter,
                     child: expanded
-                        ? NoticeBody(
-                            text: notice.body(lang),
-                            hasLink: notice.link != null,
-                            onOpenLink: onOpenLink,
-                          )
+                        ? fullText
                         : const SizedBox(width: double.infinity),
                   ),
                 ],

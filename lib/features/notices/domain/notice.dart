@@ -13,7 +13,6 @@ enum NoticeCategory {
   );
 }
 
-/// A single notice. Pure domain model: no Flutter, no Dio, no JSON.
 @freezed
 abstract class Notice with _$Notice {
   const factory Notice({
@@ -25,14 +24,11 @@ abstract class Notice with _$Notice {
     required String bodyBn,
     required DateTime publishedAt,
     required bool isRead,
-
-    /// Optional link, shown as an attachment chip.
     String? link,
   }) = _Notice;
 
   const Notice._();
 
-  /// Falls back to English when the Bangla text is missing.
   String title(String languageCode) =>
       languageCode == 'bn' && titleBn.isNotEmpty ? titleBn : titleEn;
 

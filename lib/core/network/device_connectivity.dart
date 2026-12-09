@@ -1,10 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-/// Whether the device can reach the internet right now.
-///
-/// The mock API has no real server, so it uses this to behave like one:
-/// with the network off, requests fail and the app shows its error state.
 Future<bool> deviceIsOnline() async {
   try {
     final result = await InternetAddress.lookup(

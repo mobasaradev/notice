@@ -1,10 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import 'swipe_background.dart';
+import '../../../../core/theme/app_theme.dart';
 
-/// Swipe either way to mark read / unread (bonus). The card never leaves the
-/// list: [onToggle] runs and the dismiss is always cancelled.
 class SwipeToToggle extends StatelessWidget {
   const SwipeToToggle({
     required this.id,
@@ -26,12 +24,12 @@ class SwipeToToggle extends StatelessWidget {
 
     return Dismissible(
       key: ValueKey('dismiss_$id'),
-      background: SwipeBackground(
+      background: _SwipeBackground(
         alignment: Alignment.centerLeft,
         icon: icon,
         label: label,
       ),
-      secondaryBackground: SwipeBackground(
+      secondaryBackground: _SwipeBackground(
         alignment: Alignment.centerRight,
         icon: icon,
         label: label,
@@ -41,6 +39,45 @@ class SwipeToToggle extends StatelessWidget {
         return false;
       },
       child: child,
+    );
+  }
+}
+
+class _SwipeBackground extends StatelessWidget {
+  const _SwipeBackground({
+    required this.alignment,
+    required this.icon,
+    required this.label,
+  });
+
+  final Alignment alignment;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      alignment: alignment,
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.radius),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: scheme.primary),
+          SizedBox(width: AppSpacing.sm),
+          Text(
+            label,
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

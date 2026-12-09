@@ -8,12 +8,9 @@ part of 'app_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Overridden in `main()` once SharedPreferences has loaded.
 
 @ProviderFor(sharedPreferences)
 final sharedPreferencesProvider = SharedPreferencesProvider._();
-
-/// Overridden in `main()` once SharedPreferences has loaded.
 
 final class SharedPreferencesProvider
     extends
@@ -23,7 +20,6 @@ final class SharedPreferencesProvider
           SharedPreferences
         >
     with $Provider<SharedPreferences> {
-  /// Overridden in `main()` once SharedPreferences has loaded.
   SharedPreferencesProvider._()
     : super(
         from: null,
@@ -60,46 +56,52 @@ final class SharedPreferencesProvider
 
 String _$sharedPreferencesHash() => r'70ef90bd70df9f89260fca9b542d9f8d25d8e3cb';
 
-@ProviderFor(debugFlags)
-final debugFlagsProvider = DebugFlagsProvider._();
+@ProviderFor(mockServer)
+final mockServerProvider = MockServerProvider._();
 
-final class DebugFlagsProvider
-    extends $FunctionalProvider<DebugFlags, DebugFlags, DebugFlags>
-    with $Provider<DebugFlags> {
-  DebugFlagsProvider._()
+final class MockServerProvider
+    extends
+        $FunctionalProvider<
+          MockNoticesAdapter,
+          MockNoticesAdapter,
+          MockNoticesAdapter
+        >
+    with $Provider<MockNoticesAdapter> {
+  MockServerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'debugFlagsProvider',
+        name: r'mockServerProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$debugFlagsHash();
+  String debugGetCreateSourceHash() => _$mockServerHash();
 
   @$internal
   @override
-  $ProviderElement<DebugFlags> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<MockNoticesAdapter> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  DebugFlags create(Ref ref) {
-    return debugFlags(ref);
+  MockNoticesAdapter create(Ref ref) {
+    return mockServer(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(DebugFlags value) {
+  Override overrideWithValue(MockNoticesAdapter value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<DebugFlags>(value),
+      providerOverride: $SyncValueProvider<MockNoticesAdapter>(value),
     );
   }
 }
 
-String _$debugFlagsHash() => r'6ad4810162d4e314a9b0552eb952e8211555ad6d';
+String _$mockServerHash() => r'8e918f81da07d6b5405d8e0ab3ca07b45042d10e';
 
 @ProviderFor(dio)
 final dioProvider = DioProvider._();
@@ -139,7 +141,7 @@ final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$dioHash() => r'052027cbed085ebce726402b26263358d0afde09';
+String _$dioHash() => r'b0cb0394523c9cc1d4f77bd3fe74c4f7fcb0cc1a';
 
 @ProviderFor(noticesRepository)
 final noticesRepositoryProvider = NoticesRepositoryProvider._();

@@ -1,9 +1,6 @@
 import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Keeps the read flags the user has set so they survive an app restart.
-/// Stored as `{ "n_001": true, "n_003": false }` (only ids the user changed).
 class ReadStateLocalSource {
   const ReadStateLocalSource(this._prefs);
 
@@ -18,7 +15,6 @@ class ReadStateLocalSource {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       return decoded.map((key, value) => MapEntry(key, value == true));
     } on Object {
-      // A corrupt value must never crash the app; start clean instead.
       return {};
     }
   }

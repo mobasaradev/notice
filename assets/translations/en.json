@@ -65,7 +65,6 @@
     "openFailed": "Couldn't open the link"
   },
   "menu": {
-    "language": "Switch language",
     "languageName": "বাংলা",
     "debug": "Debug options"
   },

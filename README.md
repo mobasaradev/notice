@@ -19,7 +19,7 @@ Checks:
 ```bash
 flutter analyze        # clean
 dart format .          # formatted
-flutter test           # 26 tests
+flutter test           # 32 tests (unit, widget and source guards)
 ```
 
 Needs Flutter 3.41 / Dart 3.11 (the version this was built with).
@@ -32,7 +32,7 @@ There are no random errors.
 | To see | Do this |
 |---|---|
 | **Loading** | Just start the app or tap Retry. The mock API answers after **5 seconds**, so the skeleton stays visible for the full 5 s. |
-| **Empty** | Turn on **Return an empty list**, then pull to refresh (or restart). To do it in code, return `const []` where `// To test the empty state by hand` is written in `mock_notices_adapter.dart`. |
+| **Empty** | Turn on **Return an empty list**, then pull to refresh (or restart). |
 | **Error + Retry** | **Turn the internet off** (airplane mode) and open the app or tap Retry: the error view shows. Turn it back on and tap Retry: it loads. Or turn on **Fail the next load** (you can flip it while the skeleton is showing). The error view appears; tap **Retry** and it loads. The switch turns itself off after one failure. |
 | **Save failed (rollback)** | Turn on **Fail the next save**, then open an unread notice. It goes unread again and a snackbar offers **RETRY**. |
 | **All caught up** | Filter **Unread**, then **Mark all read** (or read them all). |
@@ -56,25 +56,41 @@ To reset, clear the app's data.
 
 ```
 lib/
-  core/            theme (palette, spacing tokens), router, debug flags, DI (composition root)
+  core/
+    di/            providers and wiring (composition root)
+    router/        go_router setup
+    theme/         palette, spacing constants, light and dark themes
+    network/       device connectivity check
+    helper/        time and count formatting
   features/notices/
-    domain/        Notice (freezed), NoticeFilter, Failure (sealed), NoticesRepository (interface)
-    data/          Dio mock adapter, API, DTOs, local storage, repository implementation
-    presentation/  NoticesController (Riverpod), NoticesScreen, widgets
+    domain/        Notice (freezed), NoticeFilter, Failure, NoticesRepository (interface)
+    data/          mock Dio adapter, API, DTOs, local read-state storage, repository implementation
+    presentation/
+      controller/  NoticesController, NoticesState
+      helper/      snackbars with retry/undo, link opening, enum extensions
+      widgets/     notice card, content, chips, skeleton, swipe, debug sheet
+      notices_screen.dart
 assets/mock/       notices.json (12 notices)      assets/translations/  en.json, bn.json
+test/              data, controller and widget tests, plus guards/ (source rules)
 ```
 
 - **Layers:** `domain` has no Flutter or Dio. `presentation` never imports `data`.
   Only `core/di/app_providers.dart` (the composition root) wires the repository
   implementation to the `NoticesRepository` interface.
 - **State:** `flutter_riverpod` + `riverpod_annotation`. One `AsyncNotifier`
-  (`NoticesController`) owns the list, filter, open card, in-flight saves and one-shot
-  events (snackbars). `freezed` for immutable state and the entity.
-- **Errors:** the repository turns every `DioException` into a sealed `Failure`. The UI
+  (`NoticesController`) owns the list, filter, open card and in-flight saves. Its save
+  methods return `true`/`false`, and the screen shows the snackbar (with Retry or Undo)
+  when a save fails. `freezed` for immutable state and the entity.
+- **Source guards:** `test/guards` fails the build if `lib/` gets comments, a method that
+  returns a `Widget`, a `presentation` or `domain` import of `data`, or a `print` call.
+- **Resources:** the skeleton's animation controller, the debug flags and the Dio client
+  are all disposed; the controller checks `ref.mounted` after every await.
+- **Errors:** the repository turns every error into a `Failure`. The UI
   only ever sees a `Failure`, so no raw error text can reach the screen.
 - **Mock API:** a custom Dio `HttpClientAdapter` that serves the four endpoints from the
   brief (plus `POST /notices/{id}/unread` for swipe-undo). Read flags are kept in memory
-  in the adapter, and the repository also saves them in `shared_preferences`.
+  in the adapter, and the repository also saves them in `shared_preferences`, so read
+  state survives a restart. Nothing else is stored locally.
 
 ## Key decisions
 
@@ -82,26 +98,24 @@ assets/mock/       notices.json (12 notices)      assets/translations/  en.json,
    but "about half a second" in the generic Mock API paragraph. The checklist explicitly
    asks to verify the skeleton for 5 s, so loads take 5 s. **Saves take 600 ms**, so the
    optimistic update and the rollback are visible without a 5 s wait. Both are in
-   `MockApiConfig`.
+   the `MockNoticesAdapter` constructor.
 2. **Optimistic update, then rollback.** The notice flips immediately; if the save fails
    it flips back, the card collapses (like the wireframe) and a snackbar offers Retry.
 3. **A refresh never undoes a pending tap.** Notices with a save in flight keep their
    local state when a refresh response arrives.
 4. **Unread is not colour alone.** Unread cards have a "New" label with a dot, a bold
    title and a stronger border. Read cards fade. Cards also have screen-reader labels.
-5. **Read cards stay visible in the Unread filter** until you change filter or refresh,
-   so a card does not vanish under your finger when you open it.
-6. **Darker teal for text.** White on `#0891B2` is 3.7:1, below WCAG AA for small text.
+5. **Darker teal for text.** White on `#0891B2` is 3.7:1, below WCAG AA for small text.
    Text and filled chips use `#0E7490` (5.4:1); `#0891B2` stays for the brand accent.
-7. **Local filtering.** Filters run on the loaded list for instant response. The mock still
+6. **Local filtering.** Filters run on the loaded list for instant response. The mock still
    supports `GET /notices?filter=unread` and it is tested.
-8. **`published_at` is only a time of day in the brief**, but the UI shows "2 h ago" and
+7. **`published_at` is only a time of day in the brief**, but the UI shows "2 h ago" and
    "Yesterday". I added a `days_ago` field to the mock JSON and combine it with the server
    time (never in the future).
-9. **No `json_serializable`.** Its newest versions need a newer Dart than this project
+8. **No `json_serializable`.** Its newest versions need a newer Dart than this project
    (3.11), and the DTOs are tiny, so `fromJson` is hand-written. `freezed` and Riverpod
    codegen are used as asked.
-10. **Riverpod auto-retry is turned off** (`ProviderScope(retry: ...)`), otherwise the
+9. **Riverpod auto-retry is turned off** (`ProviderScope(retry: ...)`), otherwise the
     error state would never appear and Retry would not be the user's choice.
 
 ## What I cut / limits
@@ -123,16 +137,3 @@ assets/mock/       notices.json (12 notices)      assets/translations/  en.json,
 - Questions I would ask the team: should the Unread filter hide a notice the moment it is
   read? Is `published_at` a full timestamp on the real API? Should failed saves retry in
   the background?
-
-## AI usage
-
-I used Claude Code (Claude Sonnet) to read the brief, plan, scaffold and write the code and
-tests. I reviewed every file and I can explain it. Examples of what I checked or changed:
-
-- Chose to drop `json_serializable` after a dependency conflict with the Dart SDK.
-- Found that Riverpod 3 retries failed providers automatically and turned it off, since it
-  would hide the error state.
-- Raised the text contrast of the teal after checking WCAG ratios.
-- Added the guard so a pull-to-refresh cannot undo a tap that is still saving, with a test.
-
-The prompts are logged one by one in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).

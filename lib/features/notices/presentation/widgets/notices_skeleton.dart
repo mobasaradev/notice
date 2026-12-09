@@ -2,9 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import 'skeleton_row.dart';
 
-/// Five grey placeholder rows with a soft pulse.
 class NoticesSkeleton extends StatefulWidget {
   const NoticesSkeleton({super.key});
 
@@ -37,7 +35,8 @@ class _NoticesSkeletonState extends State<NoticesSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.spacing;
+    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+
     return Semantics(
       label: context.tr('a11y.loading'),
       child: ExcludeSemantics(
@@ -45,11 +44,54 @@ class _NoticesSkeletonState extends State<NoticesSkeleton>
           opacity: _opacity,
           child: ListView.separated(
             physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.all(spacing.lg),
+            padding: EdgeInsets.all(AppSpacing.lg),
             itemCount: 5,
-            separatorBuilder: (_, _) => SizedBox(height: spacing.lg),
-            itemBuilder: (_, _) => const SkeletonRow(),
+            separatorBuilder: (_, _) => SizedBox(height: AppSpacing.lg),
+            itemBuilder: (_, _) => Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(AppSpacing.md),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _SkeletonBar(),
+                      SizedBox(height: AppSpacing.sm),
+                      const _SkeletonBar(widthFactor: 0.55),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonBar extends StatelessWidget {
+  const _SkeletonBar({this.widthFactor = 1});
+
+  final double widthFactor;
+
+  @override
+  Widget build(BuildContext context) {
+    return FractionallySizedBox(
+      alignment: Alignment.centerLeft,
+      widthFactor: widthFactor,
+      child: Container(
+        height: 12,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(6),
         ),
       ),
     );

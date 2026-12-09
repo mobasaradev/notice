@@ -1,6 +1,5 @@
 import 'notice.dart';
 
-/// The chip row: All / Unread plus one chip per category (bonus).
 enum NoticeFilter {
   all,
   unread,

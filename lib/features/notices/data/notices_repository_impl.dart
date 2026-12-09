@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-
 import '../domain/failures.dart';
 import '../domain/notice.dart';
 import '../domain/notices_repository.dart';
@@ -7,64 +5,54 @@ import 'notices_api.dart';
 import 'read_state_local_source.dart';
 
 class NoticesRepositoryImpl implements NoticesRepository {
-  NoticesRepositoryImpl(this._api, this._local);
+  NoticesRepositoryImpl(this._api, this._localSource);
 
   final NoticesApi _api;
-  final ReadStateLocalSource _local;
+  final ReadStateLocalSource _localSource;
 
-  /// Ids from the last fetch, needed to persist "mark all read".
-  List<String> _knownIds = const [];
+  List<String> _lastFetchedIds = const [];
 
   @override
   Future<List<Notice>> fetchNotices() => _guard(() async {
     final response = await _api.fetchNotices();
-    final saved = _local.load();
+    final savedReadState = _localSource.load();
+
     final notices = [
       for (final dto in response.notices)
         dto
             .toDomain(response.serverTime)
-            .copyWith(isRead: saved[dto.id] ?? dto.isRead),
-    ]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
-    _knownIds = [for (final n in notices) n.id];
+            .copyWith(isRead: savedReadState[dto.id] ?? dto.isRead),
+    ];
+    notices.sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+
+    _lastFetchedIds = [for (final notice in notices) notice.id];
     return notices;
   });
 
   @override
   Future<void> markRead(String id) => _guard(() async {
     await _api.markRead(id);
-    await _local.setRead([id], isRead: true);
+    await _localSource.setRead([id], isRead: true);
   });
 
   @override
   Future<void> markUnread(String id) => _guard(() async {
     await _api.markUnread(id);
-    await _local.setRead([id], isRead: false);
+    await _localSource.setRead([id], isRead: false);
   });
 
   @override
   Future<int> markAllRead() => _guard(() async {
-    final updated = await _api.markAllRead();
-    await _local.setRead(_knownIds, isRead: true);
-    return updated;
+    final updatedCount = await _api.markAllRead();
+    await _localSource.setRead(_lastFetchedIds, isRead: true);
+    return updatedCount;
   });
 
-  /// Turns any low-level error into a [Failure] the UI can handle kindly.
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
-    } on Failure {
-      rethrow;
-    } on DioException catch (e) {
-      throw switch (e.type) {
-        DioExceptionType.connectionError ||
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout => const NetworkFailure(),
-        DioExceptionType.badResponse => const ServerFailure(),
-        _ => const UnknownFailure(),
-      };
     } on Object {
-      throw const UnknownFailure();
+      throw const Failure();
     }
   }
 }

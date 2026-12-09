@@ -2,8 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart' as intl;
 
-/// "Just now", "5 min ago", "2 h ago", "Yesterday", "Mon", "Nov 3".
-/// Numbers use the digits of the current language (Bangla digits in Bangla).
 String formatNoticeTime(
   BuildContext context,
   DateTime published,

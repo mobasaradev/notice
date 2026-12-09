@@ -1,9 +1,6 @@
 import 'package:dio/dio.dart';
-
 import 'notice_dto.dart';
 
-/// Thin wrapper over the four mock endpoints (plus `/unread` for the swipe
-/// undo bonus). It only talks HTTP and parses JSON.
 class NoticesApi {
   const NoticesApi(this._dio);
 
